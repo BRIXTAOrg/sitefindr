@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import LinkButton from "@/components/ui/link-button";
+import { BUSINESS as B } from "@/lib/business";
 
 export const metadata: Metadata = { title: "Contact | SiteMind by Brixta" };
 
@@ -31,13 +32,16 @@ export default function Contact() {
           </div>
         ))}
       </section>
-      <section className="mx-auto max-w-6xl px-6 pb-20">
+      <section className="mx-auto grid max-w-6xl gap-5 px-6 pb-20 md:grid-cols-2">
         <div className="rounded-lg border border-white/10 bg-white/[0.04] p-6 text-sm text-white/70">
-          <p className="font-semibold text-white">Base: Guwahati, Assam, India</p>
-          <p className="mt-2">
-            We do not use tracking cookies or collect background visitor data. When you contact us and share your details, Brixta uses them to reply to your inquiry and send occasional promotional campaigns and offers from Brixta. Read our{" "}
-            <Link href="/privacy" className="font-semibold text-brixta-accent underline">Privacy Policy</Link>.
-          </p>
+          <h2 className="font-sans text-lg font-semibold text-white">Business details</h2>
+          <p className="mt-3">{B.legalName}<br />Trading as Brixta (SiteMind)<br />GSTIN: {B.gstin}<br />{B.address}</p>
+          <p className="mt-3">Phone: {B.phone}<br />Email: {B.email}<br />Hours: {B.hours}</p>
+        </div>
+        <div className="rounded-lg border border-white/10 bg-white/[0.04] p-6 text-sm text-white/70">
+          <h2 className="font-sans text-lg font-semibold text-white">Grievance officer</h2>
+          <p className="mt-3">{B.grievance.name}, {B.grievance.designation}<br />Email: {B.grievance.email}<br />Phone: {B.grievance.phone}</p>
+          <p className="mt-3">We acknowledge complaints within 2 business days. Read our <Link href="/privacy" className="font-semibold text-brixta-accent underline">Privacy Policy</Link> and <Link href="/refund-policy" className="font-semibold text-brixta-accent underline">Refund Policy</Link>.</p>
         </div>
       </section>
     </div>

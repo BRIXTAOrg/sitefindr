@@ -6,6 +6,7 @@ import { plans, LOCK_30_ADDON, WHATSAPP } from "@/lib/plans";
 import LinkButton from "@/components/ui/link-button";
 
 const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
+const inr2 = (n: number) => `₹${n.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 export default function PlanCards() {
   const [pin, setPin] = useState(useSearchParams().get("pin") ?? "");
@@ -30,7 +31,7 @@ export default function PlanCards() {
           maxLength={6}
           value={pin}
           onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))}
-          placeholder="e.g. 781001"
+          placeholder="e.g. 781005"
           className="mt-2 h-12 w-full rounded-md border border-white/25 bg-white/10 px-4 text-white placeholder:text-white/40 focus:border-brixta-accent focus:outline-none"
         />
         {!validPin && pin.length > 0 && <p className="mt-1 text-sm text-orange-300">Enter all 6 digits.</p>}
@@ -46,7 +47,8 @@ export default function PlanCards() {
               <h2 className="font-sans text-xl font-semibold">{p.name}</h2>
               <p className="mt-1 min-h-10 text-sm text-white/65">{p.blurb}</p>
               <p className="mt-5 font-display text-4xl font-extrabold tabular-nums">{total === null ? "Custom" : inr(total)}</p>
-              {p.price !== null && p.sites && <p className="text-sm text-white/55">{inr(Math.round(p.price / p.sites))} per site</p>}
+              {total !== null && <p className="text-sm text-white/70">+ {inr2(total * 0.18)} GST (18%) = <b>{inr2(total * 1.18)}</b></p>}
+              {p.price !== null && p.sites && <p className="text-sm text-white/55">{inr(Math.round(p.price / p.sites))} per site + GST</p>}
 
               <ul className="mt-5 flex-1 space-y-2 text-sm text-white/80">
                 {custom ? (
@@ -73,7 +75,7 @@ export default function PlanCards() {
                     checked={!!lock30[p.id]}
                     onChange={(e) => setLock30((s) => ({ ...s, [p.id]: e.target.checked }))}
                   />
-                  <span>Lock the sites for 30 days <span className="text-white/55">(+{inr(LOCK_30_ADDON)})</span></span>
+                  <span>Lock the sites for 30 days <span className="text-white/55">(+{inr(LOCK_30_ADDON)} + GST)</span></span>
                 </label>
               )}
 

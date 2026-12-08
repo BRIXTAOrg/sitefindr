@@ -68,7 +68,7 @@ export default function Home() {
             <h1 className="mt-4 font-sans text-4xl font-semibold leading-tight md:text-6xl">Find active construction sites near you, before anyone else does.</h1>
             <p className="mt-5 max-w-xl text-lg text-white/75">SiteMind detects construction from satellite data and shows you where it is and what stage it has reached. Enter a pin code to see sites around you.</p>
             <div className="mt-8"><PinForm /></div>
-            <p className="mt-3 text-sm text-white/55">Plans from ₹999. Your sites arrive within 24 hours.</p>
+            <p className="mt-3 text-sm text-white/55">Plans from ₹999 + GST. Your sites arrive within 24 hours.</p>
           </div>
           <div className="pointer-events-none absolute right-[6%] top-[34%] hidden sm:block"><Satellite /></div>
           <div className="mt-16 grid max-w-xl grid-cols-2 gap-8 border-t border-dotted border-white/30 pt-6">
@@ -146,7 +146,7 @@ export default function Home() {
       <section className="relative isolate overflow-hidden bg-charcoal py-24">
         <div className="sm-stars absolute inset-0 -z-10" />
         <div className="mx-auto max-w-6xl px-6">
-          <h2 className="max-w-2xl font-sans text-3xl font-semibold">Plans from ₹999</h2>
+          <h2 className="max-w-2xl font-sans text-3xl font-semibold">Plans from ₹999 + GST</h2>
           <p className="mt-3 max-w-xl text-white/70">Basic, Advanced and Super plans cover 10 to 35 sites. Need a different area or volume? We build custom plans.</p>
           <div className="mt-7 flex flex-wrap gap-3">
             <LinkButton href="/plans" size="lg" className={solid}>See plans</LinkButton>

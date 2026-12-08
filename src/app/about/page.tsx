@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import LinkButton from "@/components/ui/link-button";
+import { BUSINESS as B } from "@/lib/business";
 
 export const metadata: Metadata = { title: "About | SiteMind by Brixta" };
 
@@ -19,6 +20,7 @@ export default function About() {
       <section className="mx-auto max-w-3xl space-y-5 px-6 py-16 leading-relaxed text-white/75">
         <p>SiteMind finds active construction sites from satellite data and tells you where they are and what stage they are at. Dealers, contractors and sales teams in cement, steel, paint, pipes, electricals and interiors use it to reach sites early.</p>
         <p>SiteMind is built by Brixta, a Guwahati company that makes field force tracking systems for distribution teams across the Northeast.</p>
+        <p>Registered name: {B.legalName}. In business since {B.startedYear}. Address: {B.address}.</p>
         <LinkButton href="/plans" className="bg-brixta-accent text-space hover:bg-brixta-accent/85">See plans</LinkButton>
       </section>
     </div>
