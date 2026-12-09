@@ -52,7 +52,7 @@ function CheckoutForm() {
     <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-8">
       {/* Left column: Plan + Details */}
       <div className="lg:col-span-7 space-y-6">
-        <section className="p-6 bg-navy-primary/60 border border-white/10 rounded-sm space-y-4">
+        <section className="p-6 bg-navy-primary border border-white/15 rounded-sm space-y-4">
           <p className="eyebrow">1. Select Plan</p>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             {PLAN_OPTIONS.map((p) => {
@@ -66,18 +66,18 @@ function CheckoutForm() {
                   onClick={() => setSelectedPlan(p.id)}
                   className={`p-4 text-left border rounded-sm transition-colors ${
                     disabled
-                      ? "opacity-40 cursor-not-allowed border-white/10 bg-white/5"
+                      ? "opacity-40 cursor-not-allowed border-white/10 bg-obsidian/50"
                       : isSelected
                       ? "border-accent bg-navy-logo cursor-pointer"
-                      : "border-white/15 bg-obsidian/40 hover:border-white/30 cursor-pointer"
+                      : "border-white/15 bg-obsidian/70 hover:border-white/35 cursor-pointer"
                   }`}
                 >
                   <p className="text-xs font-semibold text-ink">{p.name}</p>
                   <p className="mt-1 font-display text-xl font-extrabold text-ink">
                     ₹{p.price.toLocaleString("en-IN")}
                   </p>
-                  <p className="text-[11px] text-white/60 mt-1">
-                    {p.sites} sites · {p.radius}
+                  <p className="text-[11px] text-white/65 mt-1">
+                    Max {p.sites} sites · {p.radius}
                   </p>
                 </button>
               );
@@ -86,78 +86,78 @@ function CheckoutForm() {
 
           <label className="flex items-center justify-between gap-4 pt-4 border-t border-white/10 cursor-pointer">
             <div className="flex items-center gap-2.5">
-              <Lock className="w-4 h-4 text-accent" />
+              <Lock className="w-4 h-4 text-accent shrink-0" />
               <div>
                 <p className="text-xs font-semibold text-ink">30-day exclusive lock (+₹299 + GST)</p>
-                <p className="text-[11px] text-white/55">Default lock is 15 days. One-time payment, no auto-debit.</p>
+                <p className="text-[11px] text-white/60">Default lock is 15 days. One-time payment, no auto-debit.</p>
               </div>
             </div>
             <input
               type="checkbox"
               checked={lock30}
               onChange={(e) => setLock30(e.target.checked)}
-              className="w-4 h-4 accent-accent"
+              className="w-4 h-4 accent-accent shrink-0"
             />
           </label>
         </section>
 
-        <section className="p-6 bg-navy-primary/60 border border-white/10 rounded-sm space-y-4">
+        <section className="p-6 bg-navy-primary border border-white/15 rounded-sm space-y-4">
           <p className="eyebrow">2. Delivery & Billing Details</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <label className="text-xs text-white/75">Pin Code *</label>
+              <label className="text-xs text-white/80">Pin Code *</label>
               <input
                 required
                 maxLength={6}
                 value={pin}
                 onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 6))}
-                placeholder="781005"
-                className="w-full h-11 px-3.5 bg-obsidian/70 border border-white/20 rounded-sm text-sm text-ink focus:outline-none focus:border-accent"
+                placeholder="781028"
+                className="w-full h-11 px-3.5 bg-obsidian border border-white/20 rounded-sm text-sm text-ink placeholder:text-white/35 focus:outline-none focus:border-accent"
               />
             </div>
             <div className="space-y-1.5">
-              <label className="text-xs text-white/75">WhatsApp Number *</label>
+              <label className="text-xs text-white/80">WhatsApp Number *</label>
               <input
                 required
                 type="tel"
                 value={whatsapp}
                 onChange={(e) => setWhatsapp(e.target.value)}
                 placeholder="+919876543210"
-                className="w-full h-11 px-3.5 bg-obsidian/70 border border-white/20 rounded-sm text-sm text-ink focus:outline-none focus:border-accent"
+                className="w-full h-11 px-3.5 bg-obsidian border border-white/20 rounded-sm text-sm text-ink placeholder:text-white/35 focus:outline-none focus:border-accent"
               />
             </div>
             <div className="space-y-1.5 sm:col-span-2">
-              <label className="text-xs text-white/75">Email Address (for sheet & GST invoice) *</label>
+              <label className="text-xs text-white/80">Email Address (for sheet & GST invoice) *</label>
               <input
                 required
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@company.com"
-                className="w-full h-11 px-3.5 bg-obsidian/70 border border-white/20 rounded-sm text-sm text-ink focus:outline-none focus:border-accent"
+                className="w-full h-11 px-3.5 bg-obsidian border border-white/20 rounded-sm text-sm text-ink placeholder:text-white/35 focus:outline-none focus:border-accent"
               />
             </div>
             <div className="space-y-1.5">
-              <label className="text-xs text-white/75">GSTIN (optional)</label>
+              <label className="text-xs text-white/80">GSTIN (optional)</label>
               <input
                 value={gstin}
                 onChange={(e) => setGstin(e.target.value.toUpperCase())}
                 placeholder="18AAAAA0000A1Z5"
-                className="w-full h-11 px-3.5 bg-obsidian/70 border border-white/20 rounded-sm text-sm text-ink focus:outline-none focus:border-accent"
+                className="w-full h-11 px-3.5 bg-obsidian border border-white/20 rounded-sm text-sm text-ink placeholder:text-white/35 focus:outline-none focus:border-accent"
               />
             </div>
             <div className="space-y-1.5">
-              <label className="text-xs text-white/75">Billing State</label>
+              <label className="text-xs text-white/80">Billing State</label>
               <input
                 value={billingState}
                 onChange={(e) => setBillingState(e.target.value)}
-                className="w-full h-11 px-3.5 bg-obsidian/70 border border-white/20 rounded-sm text-sm text-ink focus:outline-none focus:border-accent"
+                className="w-full h-11 px-3.5 bg-obsidian border border-white/20 rounded-sm text-sm text-ink focus:outline-none focus:border-accent"
               />
             </div>
           </div>
 
           <div className="pt-3 space-y-2.5 border-t border-white/10">
-            <label className="flex items-start gap-2.5 text-xs text-white/75 cursor-pointer">
+            <label className="flex items-start gap-2.5 text-xs text-white/80 cursor-pointer">
               <input
                 required
                 type="checkbox"
@@ -166,13 +166,13 @@ function CheckoutForm() {
                 className="mt-0.5 accent-accent"
               />
               <span>
-                I understand sites are satellite-detected (~70% accuracy, not field-verified) and agree to the{" "}
+                I understand sites are satellite-detected (~70% accuracy, not field-verified), each plan includes up to the stated maximum number of sites, and I agree to the{" "}
                 <Link href="/terms" className="underline text-ink">Terms</Link>,{" "}
                 <Link href="/privacy" className="underline text-ink">Privacy</Link>, and{" "}
                 <Link href="/refund-policy" className="underline text-ink">Refund Policy</Link>.
               </span>
             </label>
-            <label className="flex items-start gap-2.5 text-xs text-white/60 cursor-pointer">
+            <label className="flex items-start gap-2.5 text-xs text-white/65 cursor-pointer">
               <input
                 type="checkbox"
                 checked={whatsappOptIn}
@@ -187,15 +187,15 @@ function CheckoutForm() {
 
       {/* Right column: Order Summary */}
       <div className="lg:col-span-5">
-        <div className="sticky top-8 p-6 bg-navy-logo/80 border border-white/15 rounded-sm space-y-5">
+        <div className="sticky top-8 p-6 bg-navy-logo border border-white/15 rounded-sm space-y-5">
           <p className="eyebrow">Order Summary</p>
 
-          <div className="space-y-2.5 text-xs text-white/80">
+          <div className="space-y-2.5 text-xs text-white/85">
             <div className="flex justify-between">
-              <span>{activePlan.name} Plan ({activePlan.sites} sites)</span>
+              <span>{activePlan.name} Plan (Max {activePlan.sites} sites)</span>
               <span>₹{planBase.toFixed(2)}</span>
             </div>
-            <div className="flex justify-between text-white/55">
+            <div className="flex justify-between text-white/60">
               <span>GST (18% on plan)</span>
               <span>₹{planGst.toFixed(2)}</span>
             </div>
@@ -206,7 +206,7 @@ function CheckoutForm() {
                   <span>30-Day Lock Add-on</span>
                   <span>₹{lockBase.toFixed(2)}</span>
                 </div>
-                <div className="flex justify-between text-white/55">
+                <div className="flex justify-between text-white/60">
                   <span>GST (18% on lock)</span>
                   <span>₹{lockGst.toFixed(2)}</span>
                 </div>
@@ -229,7 +229,7 @@ function CheckoutForm() {
             {submitting ? "Creating order..." : "Pay with Razorpay"}
           </button>
 
-          <p className="flex items-center gap-2 text-[11px] text-white/55">
+          <p className="flex items-center gap-2 text-[11px] text-white/60">
             <ShieldCheck className="w-4 h-4 text-accent shrink-0" />
             Google Sheet + My Maps link delivered within 24 hours.
           </p>
@@ -241,7 +241,7 @@ function CheckoutForm() {
 
 export default function CheckoutPage() {
   return (
-    <main className="min-h-dvh py-12 px-5">
+    <main className="min-h-dvh bg-obsidian text-ink py-12 px-5">
       <div className="max-w-5xl mx-auto space-y-8">
         <div className="space-y-3">
           <span className="accent-rule" />
@@ -251,7 +251,7 @@ export default function CheckoutPage() {
             <span className="font-extrabold text-ink">Get the sites.</span>
           </h1>
         </div>
-        <Suspense fallback={<div className="text-xs text-white/50">Loading checkout...</div>}>
+        <Suspense fallback={<div className="text-xs text-white/60">Loading checkout...</div>}>
           <CheckoutForm />
         </Suspense>
       </div>

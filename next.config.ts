@@ -3,6 +3,11 @@ import withBundleAnalyzer from "@next/bundle-analyzer"
 
 const nextConfig: NextConfig = {
   output:"standalone",
+  turbopack: {
+    resolveAlias: {
+      "maplibre-gl": "maplibre-gl/dist/maplibre-gl.js",
+    },
+  },
   
   /* config options here */
 };

@@ -26,7 +26,11 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${poppins.variable} ${montserrat.variable}`} data-scroll-behaviour="smooth">
+    <html 
+      lang="en" 
+      className={`${poppins.variable} ${montserrat.variable}`} 
+      data-scroll-behavior="smooth"
+      >
       <body className="antialiased selection:bg-accent/30 selection:text-ink">
         <NavBar />
         {children}

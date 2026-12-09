@@ -19,13 +19,13 @@ export default function PlanCards({ pin = "" }: { pin?: string }) {
   return (
     <div className="space-y-8">
       {/* 30-day lock toggle */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 bg-navy-logo/60 border border-white/10 rounded-sm">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 bg-navy-logo border border-white/15 rounded-sm">
         <div className="space-y-1">
           <div className="flex items-center gap-2 text-sm font-semibold text-ink">
             <Lock className="w-4 h-4 text-accent" />
             Extend exclusivity to 30 days
           </div>
-          <p className="text-xs text-white/60">
+          <p className="text-xs text-white/65">
             Optional +₹{LOCK_ADDON_PRICE} (+18% GST). Sites stay exclusive to your order and are not sold to anyone else.
           </p>
         </div>
@@ -35,7 +35,7 @@ export default function PlanCards({ pin = "" }: { pin?: string }) {
           aria-checked={extendedLock}
           onClick={() => setExtendedLock((v) => !v)}
           className={`w-12 h-6 rounded-full transition-colors p-0.5 cursor-pointer shrink-0 ${
-            extendedLock ? "bg-accent" : "bg-white/20"
+            extendedLock ? "bg-accent" : "bg-white/25"
           }`}
         >
           <span
@@ -59,7 +59,7 @@ export default function PlanCards({ pin = "" }: { pin?: string }) {
           return (
             <div
               key={plan.id}
-              className="flex flex-col justify-between p-6 bg-navy-primary/70 border border-white/10 hover:border-white/25 rounded-sm transition-colors"
+              className="flex flex-col justify-between p-6 bg-navy-primary border border-white/15 hover:border-white/30 rounded-sm transition-colors"
             >
               <div className="space-y-4">
                 <div>
@@ -73,21 +73,25 @@ export default function PlanCards({ pin = "" }: { pin?: string }) {
                       <span className="font-display text-3xl font-extrabold text-ink">
                         ₹{plan.price.toLocaleString("en-IN")}
                       </span>
-                      <span className="ml-1.5 text-xs text-white/60">+ 18% GST</span>
+                      <span className="ml-1.5 text-xs text-white/65">+ 18% GST</span>
                       {extendedLock && (
                         <p className="mt-1 text-xs text-accent">
                           + ₹{LOCK_ADDON_PRICE} (+GST) for 30-day lock
                         </p>
                       )}
-                      <p className="mt-1 text-[11px] text-white/45">
+                      <p className="mt-1 text-[11px] text-white/55">
                         Total incl. GST: ₹{(base + gst).toLocaleString("en-IN", { minimumFractionDigits: 2 })}
                       </p>
                     </div>
                   )}
                 </div>
 
-                <ul className="space-y-2 pt-4 border-t border-white/10 text-xs text-white/75">
-                  <li>{isCustom ? "Custom site count" : `${plan.sites} active sites`}</li>
+                <ul className="space-y-2 pt-4 border-t border-white/10 text-xs text-white/80">
+                  <li>
+                    {isCustom
+                      ? "Custom site count"
+                      : `Maximum of ${plan.sites} active sites`}
+                  </li>
                   <li>Radius: {plan.radius}</li>
                   <li>Exclusivity: {isCustom ? "Custom" : `${extendedLock ? 30 : plan.lock} days`}</li>
                   <li>Delivered in 24 hrs (Sheet + My Maps)</li>
@@ -109,6 +113,10 @@ export default function PlanCards({ pin = "" }: { pin?: string }) {
           );
         })}
       </div>
+
+      <p className="text-xs text-white/55">
+        * Site counts listed above are the maximum delivered per order. Some localities have fewer active constructions than the plan maximum.
+      </p>
     </div>
   );
 }
