@@ -1,12 +1,15 @@
 services:
   sitefindr:
-    # Use your Docker image name here
     image: goswamirohit/sitefindr:v1
     container_name: sitefindr
     restart: unless-stopped
     ports:
       - "55008:3000"
-
     env_file:
       - .env.production
-      
+    networks:
+      - supabase_default
+
+networks:
+  supabase_default:
+    external: true
