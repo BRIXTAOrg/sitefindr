@@ -123,15 +123,21 @@ Mark stages as **estimated** in the UI. Do not show precise stages such as "Slab
 - **Maps:** MapLibre with free tiles.
 - **Design:** Poppins ExtraBold (800) for the logo and display, Montserrat SemiBold (600) for headings and text. Dark "space" theme. Palette: charcoal `#07090C` and `#0B0E12`, navy `#082848`, `#083156`, `#0D263C`, white `#FCFCFD`, accent `#0EA5E9`.
 
-## 8. Draft data model (not final)
+## 8. Data model
 
-- `sites`: id, geom (PostGIS point), pincode, area_name, stage (enum of 3), detected_at, source (scan id), shelf_life_ends_at, status (available, locked, retired), field_checked (bool).
-- `orders`: id, public_order_no, email, whatsapp, consent flags, pincode, area_name, plan, lock_days, base_amount, gst_amount, total, gstin, state, razorpay_order_id, razorpay_payment_id, status, delivered_at, locked_until.
-- `order_sites`: order_id, site_id, order_site_number (unique per site per active order).
-- `customers`: optional accounts, email.
-- `pincode_centres`: pincode, lat, lon.
-- `claims`: order_id, type (shortfall), count, created_at, resolved.
-- Admin and audit tables to be decided.
+The source of truth is `src/db/schema.ts` **in the owner's repo** (Drizzle, Postgres + PostGIS). The copy that came with this file may be older, so check the repo first. All tables live in a dedicated Postgres schema called **`sitemind`**, not `public` (10 tables, with enums including `claim_status` and `lock_extension_status`). `drizzle.config.ts` uses `schemaFilter: ["sitemind"]`. Core tables: `pincodes`, `users`, `orders`, `ref_counters`, `site_data`, `order_sites`, plus claims, lock extensions and others added by the owner. Still to confirm: `notify_requests` (pin codes with no coverage) and admin access.
+
+### Schema decisions so far (2026-12-08; draft in `src/db/schema.ts`)
+- No accounts, no OTP, no Supabase Auth. Guest checkout only. A customer is known by email (unique, case-insensitive). No username.
+- Chain: `users 1-* orders 1-* order_sites *-1 site_data`. No direct users-to-sites key.
+- IDs are integer identity columns. Orders also get a random `order_ref` for emails and claim links (the integer `order_id` is guessable, so never put it in a link).
+- `ref_id` is an internal label (`BX` + MMYY + last 3 pin digits + 2 sequence letters), generated in code from a counter table inside the transaction. Never shown to buyers. Buyers see "Site 1..N" per order.
+- Availability lives on the site: `availability` (available, held, locked, retired) + `reserved_until` + `reserved_order_id`. A site is sellable if approved, not retired, and available or past `reserved_until`. A single atomic `UPDATE ... WHERE sellable RETURNING` claims sites, so two buyers can never get the same one. `order_sites` is the history.
+- Checkout hold about 15 minutes; payment webhook turns it into a lock until `orders.locked_until`.
+- Site availability has five values: `available`, `held`, `locked`, `retired`, `not_a_site`. `not_a_site` marks false detections (wasteland, dump yard, shed, finished building). It may or may not have been sold before. It is never sold again, with an optional `not_site_reason`.
+- Re-detection matches any non-retired site (available, held, locked **and not_a_site**) so a locked site is never duplicated into a new sellable row and a known false detection does not come back as a new site. A `not_a_site` match stays `not_a_site`. A retired site that reappears becomes a new row.
+- Coordinates are PostGIS geometry. Orders keep a snapshot of email, WhatsApp, GSTIN and state.
+- RLS on, with no public policies. The browser must never read `site_data` directly.
 
 ## 9. Detection pipeline (Google Earth Engine)
 
@@ -158,7 +164,9 @@ Images in `public/`: `nasa_earth.jpg`, `unsplash_site_pic.jpg`, and `public/fiel
 Notes:
 - The shadcn `button.tsx` has no `asChild`, so links styled as buttons use `LinkButton`.
 - The code has not been run. Expect small fixes.
-- **Needs updating to the current model:** price text must read "+ GST"; `/plans` should become the checkout step; the pin code form should go to the preview page; the privacy policy and terms still contain old Brixta text and must be rewritten for payments, WhatsApp consent, refunds and the "not verified, about 70% accurate" statement.
+- **Legal pages (done 2026-12-08, for Razorpay activation):** `/terms`, `/privacy`, `/refund-policy` (Cancellation and Refund), `/shipping-policy` (Delivery), contact page with business and grievance officer details, about page with registered name and start year, footer links on every page, `/plans` as pricing details with GST shown. Business details live in `src/lib/business.ts`: every `FILL:` value must be replaced before submitting to Razorpay. Have a lawyer review the text.
+- **Checkout (to build):** must show a tick box linking Terms, Privacy and Refund policy before the Pay button.
+- **Still to update:** `/plans` should become the checkout step, and the pin code form should go to the preview page.
 
 ## 11. Principles
 
@@ -167,20 +175,78 @@ Notes:
 - Strip photo metadata (GPS) and personal details (names, phone numbers) from anything public.
 - Keep operations manual until volume justifies automation.
 
-## 12. Build order
+## 12. Remaining work, from the user flow to payment and delivery
 
-1. Drizzle schema and import of detected sites.
-2. Preview page with map and list.
-3. Checkout with Razorpay.
-4. Emails and GST invoices.
-5. Admin screen: paid orders, allocated sites, delivery sheet and KML/CSV export for My Maps.
-6. Optional accounts, lock extension and reminders.
+Done so far: marketing site and policy pages (untested), draft schema. Everything below is still to do. Order matters: each milestone depends on the one before. Do not change a decision in sections 2 to 8 without asking the owner.
+
+### Before or alongside building (owner tasks)
+- Fill every `FILL:` value in `src/lib/business.ts` (legal name, GSTIN, address, start year, hours, grievance officer).
+- Ask the CA: service code (SAC), invoice numbering, credit notes for refunds, partial refunds.
+- Apply for Razorpay activation (needs live policy pages and business details). Use **test mode** until approved.
+- Take the Earth Engine commercial licence. Set up Resend (sending domain, SPF and DKIM) and a Zoho Invoice account.
+- Decide: Super plan lock days, shelf life per stage, pin drag distance, checkout hold length, whether to keep `phone`.
+- Have a lawyer read the terms, privacy, refund and delivery pages. Check the "about 70%" figure against real measurements.
+
+### Milestone 1: database and data
+1. Enable PostGIS, run Drizzle migrations, turn on row-level security on every table with no public policies, and connect only from the server. Never expose `site_data` through the public Supabase API.
+   - Enabling PostGIS creates `spatial_ref_sys` (table) and `geometry_columns` and `geography_columns` (views) in `public`. They are normal. Do not delete them.
+   - The app tables are in the `sitemind` schema, which the Supabase Data API does not expose unless it is added to `PGRST_DB_SCHEMAS`. Never add it. The app talks to Postgres directly through Drizzle.
+   - Turn on row-level security on every table in `sitemind` (no policies) and make sure `anon` and `authenticated` have no grants there. Check with `select grantee, privilege_type from information_schema.role_table_grants where table_schema = 'sitemind' and grantee in ('anon','authenticated');` (should return no rows).
+   - Make sure no leftover app tables or enum types remain in `public` from earlier attempts.
+   - `schemaFilter: ["sitemind"]` already keeps drizzle-kit away from the PostGIS objects in `public`. If the `geometry` type is not found during migration, qualify it (`public.geometry(Point,4326)`, or `extensions.` if PostGIS lives there).
+2. Seed `pincodes` (area name, district, centre point, `is_live`) for the ~10 Guwahati pin codes.
+3. Write the site importer: map scan results to stage (E1 and E2 to Groundwork, G1 to Structure rising, G2 to Structure standing, G3 needs review), set `detected_at`, `window_ends_at`, `review = pending`. Generate `ref_id` in code with the `ref_counters` row updated in the same transaction. Human review before any site is `approved`.
+4. Re-detection matching: match within about 30 m against every non-retired site, including held, locked and `not_a_site`. Update `last_seen_at`. A `not_a_site` match stays `not_a_site`.
+5. Add the missing tables (`claims`, `lock_extensions`, `notify_requests`, webhook event log).
+
+### Milestone 2: pin code entry and preview page
+1. Home page pin code form goes to the preview route (`/sites?pin=781005`). Validate 6 digits and that the pin code is live.
+2. Uncovered or low-coverage pin codes: show what exists, offer smaller plan or another area, and a "notify me" WhatsApp number capture.
+3. Map with MapLibre and a street-only, label-free style. Pick a free tile provider (MapTiler or Stadia free tier, or self-hosted Protomaps) and keep the OpenStreetMap credit. Pin starts at the pin code centre, draggable within the fixed distance, radius circle on top. On phones use a fixed centre crosshair.
+4. Server API for the preview. It snaps the pin to about 500 m cells, rate-limits by IP and device, and returns only: "Site 1..N", stage, opportunity-window colour and wording, "detected X days ago", and rounded counts. **No coordinates, addresses, `site_id`s or `ref_id`s.** Select the nearest sellable sites (see the sellable rule in `schema.ts`).
+5. Mobile-first list with padlock icons, sticky "View location details" bar, hot-zone "High activity" label (rule private), freshness colours with words (green 6 months to 1 year, yellow 3 to 6, orange 1 to 3, red about 1 month or less).
+6. The preview does not hold sites. Holding starts at checkout.
+
+### Milestone 3: checkout and payment (Razorpay test mode first)
+1. Checkout page: plan selector (Basic preselected), 30-day lock toggle, price breakdown with GST shown separately for plan and lock, email (with a confirm step), WhatsApp number (E.164, default +91), required tick boxes linking Terms, Privacy and Refund policy, optional WhatsApp marketing opt-in, optional GSTIN and billing state. Disable plans bigger than the available sites. Offer "get all N" at the Basic per-site rate.
+2. `POST /api/checkout` on the server: upsert the user by email; compute all prices on the server; run the claim query inside one transaction (hold about 15 minutes); create the order (`created`), `order_sites` (`held`) with `site_no`, and a random `order_ref`; create the Razorpay order in paise with the receipt set to `order_ref`. Retrying must reuse the same order.
+3. Razorpay Checkout on the client. The browser success callback only redirects to the success page; it must not mark anything paid.
+4. Webhook endpoint: verify the signature, handle `payment.captured` and `order.paid` idempotently, set the order `paid`, set sites `locked` until `locked_until`, store the payment ID. Handle `payment.failed`. Handle a payment that arrives after the hold expired and the site was taken: flag the order for manual fix or refund.
+5. Success page showing `order_ref` and "your sites arrive within 24 hours".
+6. Test the double-sell race with parallel requests. Test UPI app switching on a real phone.
+
+### Milestone 4: emails and invoices
+1. Resend: order confirmation (order ref, plan, site count, pin code and area, amounts, transaction ID, policy links, "Report an issue" link prefilled with the order ref).
+2. Zoho Invoice: create the GST invoice from the webhook (CGST and SGST for Assam, IGST for other states, using the buyer's GSTIN and state) and email it. Credit notes for refunds.
+
+### Milestone 5: manual delivery back office
+1. Simple protected admin (a single shared login is enough to start).
+2. List of paid, undelivered orders with their allocated sites.
+3. One-click CSV and KML export (site number, location, coordinates, stage) for Google My Maps. Owner builds the Google Sheet and My Maps link by hand, sends by WhatsApp and/or email within 24 hours, then clicks "Mark delivered" (sets `delivered_at`, sends the delivery email).
+4. Claims screen: record a shortfall claim within 3 days of delivery, add top-up sites or issue a refund (full site price plus GST, manual, credit note), mark false detections `not_a_site` with a reason. No refund for wrong sites.
+
+### Milestone 6: go-live checklist
+- Business details filled, policies reviewed, Razorpay activated and live keys set, Zoho and Resend working, webhook URL public over HTTPS.
+- RLS verified, no coordinates in any browser response or bundle, rate limits on, backups on, secrets in environment variables only.
+- Hosting and domain or subdomain chosen. Test on low-end Android phones.
+- Privacy policy updated for anything new (logs, rate limiting, any analytics).
+
+### Later (after launch)
+- Lock extension: daily job finds orders ending in 3 days, Resend email with an "Extend for ₹299 + GST" link, a normal one-time payment for the whole order, only while the lock is still active.
+- Expiry cleanup job (tidy only; correctness already comes from `reserved_until`).
+- Hot zone calculation, optional "I sell..." stage filter, one free site for new WhatsApp numbers, 60-day stage-change follow-up, WhatsApp Business API for automatic delivery, optional magic-link order history.
+- Improve detection: chain Type 1 into Type 2 tracking, use `not_a_site` reasons to tune the scripts.
 
 ## 13. Open items
-
-- Super plan lock days. Shelf life per stage. Pin drag distance. Checkout hold time.
-- CA questions (SAC code, credit notes, partial refunds).
-- Razorpay activation and policy pages. Zoho integration. Admin screen.
+- Super plan lock days. Shelf life per stage. Pin drag distance. Checkout hold time. Keep or drop `phone`.
+- Map tile provider. Hosting. GST invoice details (CA). Cancellation-before-delivery rule, support hours and grievance officer name.
 - Hot zone rule (private).
-- Rewrite privacy and terms. Update copy to "+ GST".
-- Ideas parked for later: "I sell..." selector to filter by stage, one free site for new WhatsApp numbers, a 60-day stage-change follow-up, auto-delivery by WhatsApp Business API.
+
+## 14. Notes for any AI or developer continuing this project
+- Read this whole file first. `src/db/schema.ts` is the source of truth for the database.
+- The marketing and policy pages were written without being run. Expect small fixes.
+- `button.tsx` has no `asChild`; use `LinkButton` (`src/components/ui/link-button.tsx`).
+- Keep the copy honest: satellite-detected, not individually visited, stage is an estimate, accuracy about 70%. Never write "real time" or "100% verified".
+- Never send coordinates or addresses to the browser before payment.
+- Keep prices server-side. Show prices as base price + 18% GST.
+- Ask the owner before changing any decision recorded above.

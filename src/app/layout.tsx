@@ -1,25 +1,35 @@
 import type { Metadata } from "next";
 import { Poppins, Montserrat } from "next/font/google";
-import "./globals.css";
 import NavBar from "@/components/commons/navBar";
 import Footer from "@/components/commons/footer";
+import "./globals.css";
 
-const poppins = Poppins({ subsets: ["latin"], weight: ["700", "800"], variable: "--font-poppins", display: "swap" });
-const montserrat = Montserrat({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-montserrat", display: "swap" });
+const poppins = Poppins({
+  subsets: ["latin"],
+  weight: ["300", "400", "600", "800"],
+  variable: "--font-poppins",
+});
+
+const montserrat = Montserrat({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-montserrat",
+});
 
 export const metadata: Metadata = {
-  title: "SiteMind | Satellite-based construction intelligence by Brixta",
+  title: "SiteMind by Brixta — Satellite-Detected Construction Leads",
   description:
-    "Satellite-detected, field-verified construction site dossiers for cement, TMT, paint, PVC, electrical and interiors companies across Northeast India.",
-  icons: { icon: "/brixta.ico" },
+    "Active construction site leads detected from satellite data across Guwahati. Exclusive area locks, delivered within 24 hours.",
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default function RootLayout({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" data-scroll-behavior="smooth" className={`${poppins.variable} ${montserrat.variable}`}>
-      <body className="min-h-screen bg-[#FCFCFD] text-[#0D263C] font-sans antialiased selection:bg-[#082848] selection:text-[#FCFCFD]">
+    <html lang="en" className={`${poppins.variable} ${montserrat.variable}`} data-scroll-behaviour="smooth">
+      <body className="antialiased selection:bg-accent/30 selection:text-ink">
         <NavBar />
-        <main>{children}</main>
+        {children}
         <Footer />
       </body>
     </html>

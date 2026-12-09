@@ -13,6 +13,17 @@
 
   --font-display: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
+
+  /* Add these inside your existing @theme inline { ... } block */
+  --color-navy-primary: #082848;
+  --color-navy-deep: #083156;
+  --color-navy-logo: #0D263C;
+  --color-obsidian: #07090C;
+  --color-surface: #0B1623;
+  --color-ink: #FCFCFD;
+  --color-accent: #0EA5E9;
+  --font-display: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
 }
 
 @layer base {
@@ -56,3 +67,20 @@
 
 /* Drone photo is stretched to its own box so the lit plot stays aligned at any width */
 .sm-site { background: url('/unsplash_site_pic.jpg') 0 0 / 100% 100% no-repeat, #121820; }
+
+/* Append at the bottom of your original globals.css */
+.eyebrow {
+  font-family: var(--font-sans);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(252, 252, 253, 0.65);
+}
+
+.accent-rule {
+  display: block;
+  width: 2rem;
+  height: 2px;
+  background-color: #0EA5E9;
+}

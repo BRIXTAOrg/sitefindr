@@ -41,7 +41,7 @@ function Satellite() {
     </g>
   );
   return (
-    <svg viewBox="0 0 360 200" className="sm-sat w-[260px] md:w-[360px]" aria-hidden="true">
+    <svg viewBox="0 0 360 200" className="sm-sat w-65 md:w-90" aria-hidden="true">
       {panel(0)}{panel(240)}
       <line x1="120" x2="240" y1="100" y2="100" stroke="#9fb3c8" strokeWidth="4" />
       <rect x="140" y="62" width="80" height="76" rx="6" fill="#d7dee6" stroke="#8da2b8" strokeWidth="2" />
@@ -60,7 +60,7 @@ export default function Home() {
         <div className="sm-stars absolute inset-0 -z-30" />
         <div className="sm-earth-fallback absolute left-1/2 top-[58%] -z-20 aspect-square w-[150vw] -translate-x-1/2 rounded-full" />
         <div className="sm-earth-photo absolute inset-x-0 bottom-0 -z-10 h-[75%]" />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-b from-space via-space/40 to-space/70" />
+        <div className="absolute inset-0 -z-10 bg-linear-to-b from-space via-space/40 to-space/70" />
 
         <div className="mx-auto flex min-h-[92vh] max-w-6xl flex-col justify-between px-6 pb-10 pt-20">
           <div className="max-w-2xl">
@@ -79,7 +79,7 @@ export default function Home() {
       </section>
 
       <section id="dossier" className="relative isolate scroll-mt-16 overflow-hidden" style={{ minHeight: "min(66vw, 980px)" }}>
-        <div className="absolute right-0 top-0 -z-10 aspect-[1239/822] w-full max-w-[1500px]">
+        <div className="absolute right-0 top-0 -z-10 aspect-1239/822 w-full max-w-375">
           <div className="sm-site absolute inset-0" />
           <div className="absolute inset-0 bg-space/80" />
           <div className="sm-site absolute inset-0" style={{ clipPath: clip }} />
@@ -87,7 +87,7 @@ export default function Home() {
             <polygon points={points} fill="none" stroke="#9be15d" strokeWidth="2" vectorEffect="non-scaling-stroke" style={{ filter: "drop-shadow(0 0 6px rgba(155,225,93,.9))" }} />
           </svg>
         </div>
-        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-space via-space/70 to-transparent md:via-transparent" />
+        <div className="absolute inset-0 -z-10 bg-linear-to-r from-space via-space/70 to-transparent md:via-transparent" />
         <div className="mx-auto max-w-6xl px-6 py-24">
           <h2 className="max-w-xl font-sans text-3xl font-semibold md:text-4xl">What you receive</h2>
           <p className="mt-3 max-w-lg text-white/70">The lit plot is a site found from orbit. For every site you buy, you get the details below.</p>
@@ -133,7 +133,7 @@ export default function Home() {
         <div className="mt-8 grid gap-5 md:grid-cols-3">
           {proof.map((p) => (
             <figure key={p.src}>
-              <div className="relative aspect-[3/4] overflow-hidden rounded-lg border border-white/10">
+              <div className="relative aspect-3/4 overflow-hidden rounded-lg border border-white/10">
                 <Image src={p.src} alt={p.cap} fill sizes="(min-width: 768px) 33vw, 100vw" className="object-cover" />
               </div>
               <figcaption className="mt-2 text-sm text-white/60">{p.cap}</figcaption>

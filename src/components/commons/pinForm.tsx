@@ -1,38 +1,50 @@
 "use client";
 
-import { useState } from "react";
+import { useState, FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { ArrowRight } from "lucide-react";
 
-export default function PinForm() {
-  const [pin, setPin] = useState("");
+export default function PinForm({ initialPin = "" }: { initialPin?: string }) {
+  const [pin, setPin] = useState(initialPin);
+  const [error, setError] = useState("");
   const router = useRouter();
-  const valid = /^\d{6}$/.test(pin);
+
+  function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    const cleaned = pin.trim();
+    if (!/^[0-9]{6}$/.test(cleaned)) {
+      setError("Enter a valid 6-digit pin code.");
+      return;
+    }
+    setError("");
+    router.push(`/sites?pin=${cleaned}`);
+  }
 
   return (
-    <form
-      onSubmit={(e) => {
-        e.preventDefault();
-        if (valid) router.push(`/plans?pin=${pin}`);
-      }}
-      className="flex w-full max-w-md flex-col gap-2 sm:flex-row"
-    >
-      <label htmlFor="pin" className="sr-only">Pin code</label>
-      <input
-        id="pin"
-        inputMode="numeric"
-        maxLength={6}
-        value={pin}
-        onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))}
-        placeholder="Enter your 6-digit pin code"
-        className="h-12 flex-1 rounded-md border border-white/25 bg-white/10 px-4 text-white placeholder:text-white/50 focus:border-brixta-accent focus:outline-none"
-      />
-      <button
-        type="submit"
-        disabled={!valid}
-        className="h-12 rounded-md bg-brixta-accent px-6 font-semibold text-space transition-colors hover:bg-brixta-accent/85 disabled:cursor-not-allowed disabled:opacity-50"
-      >
-        See active sites
-      </button>
+    <form onSubmit={handleSubmit} className="w-full max-w-md space-y-2.5">
+      <div className="flex flex-col sm:flex-row gap-2.5">
+        <input
+          type="text"
+          inputMode="numeric"
+          maxLength={6}
+          value={pin}
+          onChange={(e) => {
+            setPin(e.target.value.replace(/\D/g, "").slice(0, 6));
+            if (error) setError("");
+          }}
+          placeholder="Enter 6-digit pin code (e.g. 781005)"
+          aria-label="Pin code"
+          className="flex-1 h-12 px-4 bg-navy-logo/70 border border-white/20 rounded-sm text-ink placeholder:text-white/40 text-sm font-medium focus:outline-none focus:border-accent transition-colors"
+        />
+        <button
+          type="submit"
+          className="h-12 px-6 bg-ink text-navy-primary hover:bg-white/90 rounded-sm text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer shrink-0"
+        >
+          Check sites
+          <ArrowRight className="w-4 h-4" />
+        </button>
+      </div>
+      {error && <p className="text-xs text-red-400">{error}</p>}
     </form>
   );
 }
