@@ -3,12 +3,12 @@ import Link from "next/link";
 import LinkButton from "@/components/ui/link-button";
 import { BUSINESS as B } from "@/lib/business";
 
-export const metadata: Metadata = { title: "Contact | SiteMind by Brixta" };
+export const metadata: Metadata = { title: "Contact | SiteFindr" };
 
 const channels = [
   { title: "WhatsApp", detail: "+91 76358 74931", text: "Message us your pin code and what you need. Fastest way to reach us.", cta: "Open WhatsApp", href: "https://wa.me/917635874931" },
   { title: "Phone call", detail: "+91 76358 74931", text: "Speak directly with our team in Guwahati during IST business hours.", cta: "Call now", href: "tel:+917635874931" },
-  { title: "Email", detail: "connect@brixta.site", text: "Send custom plan requirements or any questions.", cta: "Send email", href: "mailto:connect@brixta.site" },
+  { title: "Email", detail: "contact@dulfercement.co.in", text: "Send custom plan requirements or any questions.", cta: "Send email", href: "mailto:contact@dulfercement.co.in" },
 ];
 
 export default function Contact() {
@@ -24,7 +24,7 @@ export default function Contact() {
       </section>
       <section className="mx-auto grid max-w-6xl gap-5 px-6 py-14 md:grid-cols-3">
         {channels.map((c) => (
-          <div key={c.title} className="flex flex-col rounded-lg border border-white/15 bg-white/[0.04] p-6">
+          <div key={c.title} className="flex flex-col rounded-lg border border-white/15 bg-white/4 p-6">
             <h2 className="font-sans text-xl font-semibold">{c.title}</h2>
             <p className="mt-1 font-semibold text-brixta-accent">{c.detail}</p>
             <p className="mt-3 flex-1 text-sm text-white/65">{c.text}</p>
@@ -33,12 +33,12 @@ export default function Contact() {
         ))}
       </section>
       <section className="mx-auto grid max-w-6xl gap-5 px-6 pb-20 md:grid-cols-2">
-        <div className="rounded-lg border border-white/10 bg-white/[0.04] p-6 text-sm text-white/70">
+        <div className="rounded-lg border border-white/10 bg-white/4 p-6 text-sm text-white/70">
           <h2 className="font-sans text-lg font-semibold text-white">Business details</h2>
-          <p className="mt-3">{B.legalName}<br />Trading as Brixta (SiteMind)<br />GSTIN: {B.gstin}<br />{B.address}</p>
+          <p className="mt-3">{B.legalName}<br />Trading as Brixta (SiteFindr)<br />GSTIN: {B.gstin}<br />{B.address}</p>
           <p className="mt-3">Phone: {B.phone}<br />Email: {B.email}<br />Hours: {B.hours}</p>
         </div>
-        <div className="rounded-lg border border-white/10 bg-white/[0.04] p-6 text-sm text-white/70">
+        <div className="rounded-lg border border-white/10 bg-white/4 p-6 text-sm text-white/70">
           <h2 className="font-sans text-lg font-semibold text-white">Grievance officer</h2>
           <p className="mt-3">{B.grievance.name}, {B.grievance.designation}<br />Email: {B.grievance.email}<br />Phone: {B.grievance.phone}</p>
           <p className="mt-3">We acknowledge complaints within 2 business days. Read our <Link href="/privacy" className="font-semibold text-brixta-accent underline">Privacy Policy</Link> and <Link href="/refund-policy" className="font-semibold text-brixta-accent underline">Refund Policy</Link>.</p>

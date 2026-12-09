@@ -66,7 +66,7 @@ export default function Home() {
           <div className="max-w-2xl">
             <p className="text-sm font-semibold text-brixta-accent">Construction intelligence from orbit</p>
             <h1 className="mt-4 font-sans text-4xl font-semibold leading-tight md:text-6xl">Find active construction sites near you, before anyone else does.</h1>
-            <p className="mt-5 max-w-xl text-lg text-white/75">SiteMind detects construction from satellite data and shows you where it is and what stage it has reached. Enter a pin code to see sites around you.</p>
+            <p className="mt-5 max-w-xl text-lg text-white/75">SiteFindr detects construction from satellite data and shows you where it is and what stage it has reached. Enter a pin code to see sites around you.</p>
             <div className="mt-8"><PinForm /></div>
             <p className="mt-3 text-sm text-white/55">Plans from ₹999 + GST. Your sites arrive within 24 hours.</p>
           </div>

@@ -4,9 +4,9 @@
   "version": "7",
   "dialect": "postgresql",
   "tables": {
-    "sitemind.claims": {
+    "sitefindr.claims": {
       "name": "claims",
-      "schema": "sitemind",
+      "schema": "sitefindr",
       "columns": {
         "claim_id": {
           "name": "claim_id",
@@ -16,7 +16,7 @@
           "identity": {
             "type": "always",
             "name": "claims_claim_id_seq",
-            "schema": "sitemind",
+            "schema": "sitefindr",
             "increment": "1",
             "startWith": "1",
             "minValue": "1",
@@ -52,7 +52,7 @@
         "status": {
           "name": "status",
           "type": "claim_status",
-          "typeSchema": "sitemind",
+          "typeSchema": "sitefindr",
           "primaryKey": false,
           "notNull": true,
           "default": "'open'"
@@ -105,7 +105,7 @@
           "name": "claims_order_id_orders_order_id_fk",
           "tableFrom": "claims",
           "tableTo": "orders",
-          "schemaTo": "sitemind",
+          "schemaTo": "sitefindr",
           "columnsFrom": [
             "order_id"
           ],
@@ -122,14 +122,14 @@
       "checkConstraints": {
         "claims_missing_positive": {
           "name": "claims_missing_positive",
-          "value": "\"sitemind\".\"claims\".\"missing_site_count\" > 0"
+          "value": "\"sitefindr\".\"claims\".\"missing_site_count\" > 0"
         }
       },
       "isRLSEnabled": false
     },
-    "sitemind.lock_extensions": {
+    "sitefindr.lock_extensions": {
       "name": "lock_extensions",
-      "schema": "sitemind",
+      "schema": "sitefindr",
       "columns": {
         "extension_id": {
           "name": "extension_id",
@@ -139,7 +139,7 @@
           "identity": {
             "type": "always",
             "name": "lock_extensions_extension_id_seq",
-            "schema": "sitemind",
+            "schema": "sitefindr",
             "increment": "1",
             "startWith": "1",
             "minValue": "1",
@@ -199,7 +199,7 @@
         "status": {
           "name": "status",
           "type": "lock_extension_status",
-          "typeSchema": "sitemind",
+          "typeSchema": "sitefindr",
           "primaryKey": false,
           "notNull": true,
           "default": "'created'"
@@ -255,7 +255,7 @@
           "name": "lock_extensions_order_id_orders_order_id_fk",
           "tableFrom": "lock_extensions",
           "tableTo": "orders",
-          "schemaTo": "sitemind",
+          "schemaTo": "sitefindr",
           "columnsFrom": [
             "order_id"
           ],
@@ -272,9 +272,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "sitemind.notify_requests": {
+    "sitefindr.notify_requests": {
       "name": "notify_requests",
-      "schema": "sitemind",
+      "schema": "sitefindr",
       "columns": {
         "request_id": {
           "name": "request_id",
@@ -284,7 +284,7 @@
           "identity": {
             "type": "always",
             "name": "notify_requests_request_id_seq",
-            "schema": "sitemind",
+            "schema": "sitefindr",
             "increment": "1",
             "startWith": "1",
             "minValue": "1",
@@ -355,18 +355,18 @@
       "checkConstraints": {
         "notify_pincode_digits": {
           "name": "notify_pincode_digits",
-          "value": "\"sitemind\".\"notify_requests\".\"pincode\" ~ '^[0-9]{6}$'"
+          "value": "\"sitefindr\".\"notify_requests\".\"pincode\" ~ '^[0-9]{6}$'"
         },
         "notify_whatsapp_e164": {
           "name": "notify_whatsapp_e164",
-          "value": "\"sitemind\".\"notify_requests\".\"whatsapp\" ~ '^\\+[0-9]{8,15}$'"
+          "value": "\"sitefindr\".\"notify_requests\".\"whatsapp\" ~ '^\\+[0-9]{8,15}$'"
         }
       },
       "isRLSEnabled": false
     },
-    "sitemind.order_sites": {
+    "sitefindr.order_sites": {
       "name": "order_sites",
-      "schema": "sitemind",
+      "schema": "sitefindr",
       "columns": {
         "order_site_id": {
           "name": "order_site_id",
@@ -376,7 +376,7 @@
           "identity": {
             "type": "always",
             "name": "order_sites_order_site_id_seq",
-            "schema": "sitemind",
+            "schema": "sitefindr",
             "increment": "1",
             "startWith": "1",
             "minValue": "1",
@@ -406,7 +406,7 @@
         "status": {
           "name": "status",
           "type": "allocation_status",
-          "typeSchema": "sitemind",
+          "typeSchema": "sitefindr",
           "primaryKey": false,
           "notNull": true,
           "default": "'held'"
@@ -483,7 +483,7 @@
           "name": "order_sites_order_id_orders_order_id_fk",
           "tableFrom": "order_sites",
           "tableTo": "orders",
-          "schemaTo": "sitemind",
+          "schemaTo": "sitefindr",
           "columnsFrom": [
             "order_id"
           ],
@@ -497,7 +497,7 @@
           "name": "order_sites_site_id_site_data_site_id_fk",
           "tableFrom": "order_sites",
           "tableTo": "site_data",
-          "schemaTo": "sitemind",
+          "schemaTo": "sitefindr",
           "columnsFrom": [
             "site_id"
           ],
@@ -514,9 +514,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "sitemind.orders": {
+    "sitefindr.orders": {
       "name": "orders",
-      "schema": "sitemind",
+      "schema": "sitefindr",
       "columns": {
         "order_id": {
           "name": "order_id",
@@ -526,7 +526,7 @@
           "identity": {
             "type": "always",
             "name": "orders_order_id_seq",
-            "schema": "sitemind",
+            "schema": "sitefindr",
             "increment": "1",
             "startWith": "1",
             "minValue": "1",
@@ -622,7 +622,7 @@
         "status": {
           "name": "status",
           "type": "order_status",
-          "typeSchema": "sitemind",
+          "typeSchema": "sitefindr",
           "primaryKey": false,
           "notNull": true,
           "default": "'created'"
@@ -711,7 +711,7 @@
           "name": "orders_user_id_users_user_id_fk",
           "tableFrom": "orders",
           "tableTo": "users",
-          "schemaTo": "sitemind",
+          "schemaTo": "sitefindr",
           "columnsFrom": [
             "user_id"
           ],
@@ -725,7 +725,7 @@
           "name": "orders_pincode_pincodes_pincode_fk",
           "tableFrom": "orders",
           "tableTo": "pincodes",
-          "schemaTo": "sitemind",
+          "schemaTo": "sitefindr",
           "columnsFrom": [
             "pincode"
           ],
@@ -742,9 +742,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "sitemind.pincodes": {
+    "sitefindr.pincodes": {
       "name": "pincodes",
-      "schema": "sitemind",
+      "schema": "sitefindr",
       "columns": {
         "pincode": {
           "name": "pincode",
@@ -793,14 +793,14 @@
       "checkConstraints": {
         "pincode_digits": {
           "name": "pincode_digits",
-          "value": "\"sitemind\".\"pincodes\".\"pincode\" ~ '^[0-9]{6}$'"
+          "value": "\"sitefindr\".\"pincodes\".\"pincode\" ~ '^[0-9]{6}$'"
         }
       },
       "isRLSEnabled": false
     },
-    "sitemind.ref_counters": {
+    "sitefindr.ref_counters": {
       "name": "ref_counters",
-      "schema": "sitemind",
+      "schema": "sitefindr",
       "columns": {
         "period": {
           "name": "period",
@@ -852,9 +852,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "sitemind.site_data": {
+    "sitefindr.site_data": {
       "name": "site_data",
-      "schema": "sitemind",
+      "schema": "sitefindr",
       "columns": {
         "site_id": {
           "name": "site_id",
@@ -864,7 +864,7 @@
           "identity": {
             "type": "always",
             "name": "site_data_site_id_seq",
-            "schema": "sitemind",
+            "schema": "sitefindr",
             "increment": "1",
             "startWith": "1",
             "minValue": "1",
@@ -912,7 +912,7 @@
         "stage": {
           "name": "stage",
           "type": "site_stage",
-          "typeSchema": "sitemind",
+          "typeSchema": "sitefindr",
           "primaryKey": false,
           "notNull": true
         },
@@ -926,7 +926,7 @@
         "review": {
           "name": "review",
           "type": "site_review",
-          "typeSchema": "sitemind",
+          "typeSchema": "sitefindr",
           "primaryKey": false,
           "notNull": true,
           "default": "'pending'"
@@ -934,7 +934,7 @@
         "availability": {
           "name": "availability",
           "type": "site_availability",
-          "typeSchema": "sitemind",
+          "typeSchema": "sitefindr",
           "primaryKey": false,
           "notNull": true,
           "default": "'available'"
@@ -1065,7 +1065,7 @@
           "name": "site_data_pincode_pincodes_pincode_fk",
           "tableFrom": "site_data",
           "tableTo": "pincodes",
-          "schemaTo": "sitemind",
+          "schemaTo": "sitefindr",
           "columnsFrom": [
             "pincode"
           ],
@@ -1079,7 +1079,7 @@
           "name": "site_data_reserved_order_id_orders_order_id_fk",
           "tableFrom": "site_data",
           "tableTo": "orders",
-          "schemaTo": "sitemind",
+          "schemaTo": "sitefindr",
           "columnsFrom": [
             "reserved_order_id"
           ],
@@ -1096,9 +1096,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "sitemind.users": {
+    "sitefindr.users": {
       "name": "users",
-      "schema": "sitemind",
+      "schema": "sitefindr",
       "columns": {
         "user_id": {
           "name": "user_id",
@@ -1108,7 +1108,7 @@
           "identity": {
             "type": "always",
             "name": "users_user_id_seq",
-            "schema": "sitemind",
+            "schema": "sitefindr",
             "increment": "1",
             "startWith": "1",
             "minValue": "1",
@@ -1180,14 +1180,14 @@
       "checkConstraints": {
         "users_whatsapp_e164": {
           "name": "users_whatsapp_e164",
-          "value": "\"sitemind\".\"users\".\"whatsapp\" ~ '^\\+[0-9]{8,15}$'"
+          "value": "\"sitefindr\".\"users\".\"whatsapp\" ~ '^\\+[0-9]{8,15}$'"
         }
       },
       "isRLSEnabled": false
     },
-    "sitemind.webhook_events": {
+    "sitefindr.webhook_events": {
       "name": "webhook_events",
-      "schema": "sitemind",
+      "schema": "sitefindr",
       "columns": {
         "event_id": {
           "name": "event_id",
@@ -1197,7 +1197,7 @@
           "identity": {
             "type": "always",
             "name": "webhook_events_event_id_seq",
-            "schema": "sitemind",
+            "schema": "sitefindr",
             "increment": "1",
             "startWith": "1",
             "minValue": "1",
@@ -1299,7 +1299,7 @@
           "name": "webhook_events_order_id_orders_order_id_fk",
           "tableFrom": "webhook_events",
           "tableTo": "orders",
-          "schemaTo": "sitemind",
+          "schemaTo": "sitefindr",
           "columnsFrom": [
             "order_id"
           ],
@@ -1318,9 +1318,9 @@
     }
   },
   "enums": {
-    "sitemind.allocation_status": {
+    "sitefindr.allocation_status": {
       "name": "allocation_status",
-      "schema": "sitemind",
+      "schema": "sitefindr",
       "values": [
         "held",
         "active",
@@ -1328,9 +1328,9 @@
         "released"
       ]
     },
-    "sitemind.site_availability": {
+    "sitefindr.site_availability": {
       "name": "site_availability",
-      "schema": "sitemind",
+      "schema": "sitefindr",
       "values": [
         "available",
         "held",
@@ -1339,9 +1339,9 @@
         "not_a_site"
       ]
     },
-    "sitemind.claim_status": {
+    "sitefindr.claim_status": {
       "name": "claim_status",
-      "schema": "sitemind",
+      "schema": "sitefindr",
       "values": [
         "open",
         "topped_up",
@@ -1349,18 +1349,18 @@
         "rejected"
       ]
     },
-    "sitemind.lock_extension_status": {
+    "sitefindr.lock_extension_status": {
       "name": "lock_extension_status",
-      "schema": "sitemind",
+      "schema": "sitefindr",
       "values": [
         "created",
         "paid",
         "failed"
       ]
     },
-    "sitemind.order_status": {
+    "sitefindr.order_status": {
       "name": "order_status",
-      "schema": "sitemind",
+      "schema": "sitefindr",
       "values": [
         "created",
         "paid",
@@ -1369,18 +1369,18 @@
         "refunded"
       ]
     },
-    "sitemind.site_review": {
+    "sitefindr.site_review": {
       "name": "site_review",
-      "schema": "sitemind",
+      "schema": "sitefindr",
       "values": [
         "pending",
         "approved",
         "rejected"
       ]
     },
-    "sitemind.site_stage": {
+    "sitefindr.site_stage": {
       "name": "site_stage",
-      "schema": "sitemind",
+      "schema": "sitefindr",
       "values": [
         "groundwork",
         "structure_rising",
@@ -1389,7 +1389,7 @@
     }
   },
   "schemas": {
-    "sitemind": "sitemind"
+    "sitefindr": "sitefindr"
   },
   "sequences": {},
   "roles": {},

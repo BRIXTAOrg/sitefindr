@@ -1,8 +1,8 @@
 services:
-  sitemind:
+  sitefindr:
     # Use your Docker image name here
-    image: goswamirohit/sitemind:v1
-    container_name: sitemind
+    image: goswamirohit/sitefindr:v1
+    container_name: sitefindr
     restart: unless-stopped
     ports:
       - "55008:3000"

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import LegalPage from "@/components/commons/legalPage";
 import { BUSINESS as B } from "@/lib/business";
 
-export const metadata: Metadata = { title: "Terms and Conditions | SiteMind by Brixta" };
+export const metadata: Metadata = { title: "Terms and Conditions | SiteFindr" };
 
 export default function Terms() {
   return (
@@ -10,8 +10,8 @@ export default function Terms() {
       title="Terms and Conditions"
       updated={B.updated}
       sections={[
-        { title: "1. Who we are", body: `SiteMind is operated by ${B.legalName} (GSTIN ${B.gstin}), trading as Brixta, at ${B.address}. By placing an order or using this website you agree to these terms, our Privacy Policy, our Cancellation and Refund Policy and our Delivery Policy.` },
-        { title: "2. What we sell", body: "SiteMind sells information about active construction sites: where each site is and an estimate of its construction stage. Information is detected from satellite data. We deliver it digitally as a Google Sheet and a Google My Maps link. We do not sell building materials, and we are not a party to any dealings between you and a site owner, contractor or mason." },
+        { title: "1. Who we are", body: `SiteFindr is operated by ${B.legalName} (GSTIN ${B.gstin}), trading as Brixta, at ${B.address}. By placing an order or using this website you agree to these terms, our Privacy Policy, our Cancellation and Refund Policy and our Delivery Policy.` },
+        { title: "2. What we sell", body: "SiteFindr sells information about active construction sites: where each site is and an estimate of its construction stage. Information is detected from satellite data. We deliver it digitally as a Google Sheet and a Google My Maps link. We do not sell building materials, and we are not a party to any dealings between you and a site owner, contractor or mason." },
         { title: "3. Accuracy: please read this", items: [
           "Sites are detected from satellite data and are not individually visited or verified by us, unless a site is marked as field-checked.",
           "In our testing, detection accuracy is currently about 70%. It can be lower or higher depending on the area and season.",

@@ -1,4 +1,4 @@
-// SiteMind schema (Drizzle + Postgres/PostGIS on self-hosted Supabase).
+// sitefindr schema (Drizzle + Postgres/PostGIS on self-hosted Supabase).
 // No accounts, no OTP: guest checkout only.
 // Requires: CREATE EXTENSION IF NOT EXISTS postgis;
 import { sql } from "drizzle-orm";
@@ -7,24 +7,24 @@ import {
   uniqueIndex, index, check, customType,
 } from "drizzle-orm/pg-core";
 
-export const sitemindSchema = pgSchema("sitemind");
+export const sitefindrSchema = pgSchema("sitefindr");
 
 // PostGIS columns. Write them with SQL helpers, e.g. sql`ST_SetSRID(ST_MakePoint(${lng}, ${lat}), 4326)`.
 const point4326 = customType<{ data: string }>({ dataType: () => "geometry(Point,4326)" });
 const polygon4326 = customType<{ data: string }>({ dataType: () => "geometry(Polygon,4326)" });
 const ts = (name: string) => timestamp(name, { withTimezone: true });
 
-// Enums (scoped to sitemind)
-export const stageEnum = sitemindSchema.enum("site_stage", ["groundwork", "structure_rising", "structure_standing"]);
-export const reviewEnum = sitemindSchema.enum("site_review", ["pending", "approved", "rejected"]);
-export const availabilityEnum = sitemindSchema.enum("site_availability", ["available", "held", "locked", "retired", "not_a_site"]);
-export const allocStatusEnum = sitemindSchema.enum("allocation_status", ["held", "active", "expired", "released"]);
-export const orderStatusEnum = sitemindSchema.enum("order_status", ["created", "paid", "delivered", "cancelled", "refunded"]);
-export const claimStatusEnum = sitemindSchema.enum("claim_status", ["open", "topped_up", "refunded", "rejected"]);
-export const lockExtensionStatusEnum = sitemindSchema.enum("lock_extension_status", ["created", "paid", "failed"]);
+// Enums (scoped to sitefindr)
+export const stageEnum = sitefindrSchema.enum("site_stage", ["groundwork", "structure_rising", "structure_standing"]);
+export const reviewEnum = sitefindrSchema.enum("site_review", ["pending", "approved", "rejected"]);
+export const availabilityEnum = sitefindrSchema.enum("site_availability", ["available", "held", "locked", "retired", "not_a_site"]);
+export const allocStatusEnum = sitefindrSchema.enum("allocation_status", ["held", "active", "expired", "released"]);
+export const orderStatusEnum = sitefindrSchema.enum("order_status", ["created", "paid", "delivered", "cancelled", "refunded"]);
+export const claimStatusEnum = sitefindrSchema.enum("claim_status", ["open", "topped_up", "refunded", "rejected"]);
+export const lockExtensionStatusEnum = sitefindrSchema.enum("lock_extension_status", ["created", "paid", "failed"]);
 
 /** One row per pin code we serve. The preview map starts at its centre. */
-export const pincodes = sitemindSchema.table("pincodes", {
+export const pincodes = sitefindrSchema.table("pincodes", {
   pincode: char("pincode", { length: 6 }).primaryKey(),
   areaName: text("area_name").notNull(),
   district: text("district"),
@@ -36,7 +36,7 @@ export const pincodes = sitemindSchema.table("pincodes", {
 ]);
 
 /** Customers, known by email. No login. A row is created or updated at checkout. */
-export const users = sitemindSchema.table("users", {
+export const users = sitefindrSchema.table("users", {
   userId: integer("user_id").primaryKey().generatedAlwaysAsIdentity(),
   email: text("email").notNull(),
   whatsapp: text("whatsapp").notNull(), // E.164, e.g. +9176358.....
@@ -50,7 +50,7 @@ export const users = sitemindSchema.table("users", {
 ]);
 
 /** One row per purchase. Contact details are copied here, because delivery goes to what was typed at checkout. */
-export const orders = sitemindSchema.table("orders", {
+export const orders = sitefindrSchema.table("orders", {
   orderId: integer("order_id").primaryKey().generatedAlwaysAsIdentity(), // internal, never put in links
   orderRef: text("order_ref").notNull(),                                // random public number for emails/claims
   userId: integer("user_id").notNull().references(() => users.userId, { onDelete: "restrict" }),
@@ -79,7 +79,7 @@ export const orders = sitemindSchema.table("orders", {
 ]);
 
 /** Public label counters: one row per (MMYY in IST, last 3 digits of pincode). Incremented in the insert transaction. */
-export const refCounters = sitemindSchema.table("ref_counters", {
+export const refCounters = sitefindrSchema.table("ref_counters", {
   period: char("period", { length: 4 }).notNull(),
   pin3: char("pin3", { length: 3 }).notNull(),
   lastSeq: integer("last_seq").notNull().default(0),
@@ -94,7 +94,7 @@ export const refCounters = sitemindSchema.table("ref_counters", {
  *   review = 'approved' AND availability NOT IN ('retired','not_a_site')
  *   AND ( availability = 'available' OR reserved_until < now() )
  */
-export const siteData = sitemindSchema.table("site_data", {
+export const siteData = sitefindrSchema.table("site_data", {
   siteId: integer("site_id").primaryKey().generatedAlwaysAsIdentity(),
   refId: text("ref_id").notNull(), // internal label e.g. BX1226001AA, never shown to buyers
   pincode: char("pincode", { length: 6 }).notNull().references(() => pincodes.pincode),
@@ -123,7 +123,7 @@ export const siteData = sitemindSchema.table("site_data", {
 ]);
 
 /** Who got which site, and when. History and "Site 1..N" numbering. */
-export const orderSites = sitemindSchema.table("order_sites", {
+export const orderSites = sitefindrSchema.table("order_sites", {
   orderSiteId: integer("order_site_id").primaryKey().generatedAlwaysAsIdentity(),
   orderId: integer("order_id").notNull().references(() => orders.orderId, { onDelete: "cascade" }),
   siteId: integer("site_id").notNull().references(() => siteData.siteId, { onDelete: "restrict" }),
@@ -137,7 +137,7 @@ export const orderSites = sitemindSchema.table("order_sites", {
 ]);
 
 /** Shortfall claims reported within 3 days of delivery. */
-export const claims = sitemindSchema.table("claims", {
+export const claims = sitefindrSchema.table("claims", {
   claimId: integer("claim_id").primaryKey().generatedAlwaysAsIdentity(),
   orderId: integer("order_id").notNull().references(() => orders.orderId, { onDelete: "restrict" }),
   missingSiteCount: integer("missing_site_count").notNull(),
@@ -154,7 +154,7 @@ export const claims = sitemindSchema.table("claims", {
 ]);
 
 /** One-time lock extensions for active orders. */
-export const lockExtensions = sitemindSchema.table("lock_extensions", {
+export const lockExtensions = sitefindrSchema.table("lock_extensions", {
   extensionId: integer("extension_id").primaryKey().generatedAlwaysAsIdentity(),
   orderId: integer("order_id").notNull().references(() => orders.orderId, { onDelete: "restrict" }),
   addedDays: integer("added_days").notNull(),
@@ -173,7 +173,7 @@ export const lockExtensions = sitemindSchema.table("lock_extensions", {
 ]);
 
 /** Waitlist for uncovered or low-coverage pin codes. */
-export const notifyRequests = sitemindSchema.table("notify_requests", {
+export const notifyRequests = sitefindrSchema.table("notify_requests", {
   requestId: integer("request_id").primaryKey().generatedAlwaysAsIdentity(),
   pincode: char("pincode", { length: 6 }).notNull(),
   whatsapp: text("whatsapp").notNull(),
@@ -187,7 +187,7 @@ export const notifyRequests = sitemindSchema.table("notify_requests", {
 ]);
 
 /** Idempotency and audit log for Razorpay & Zoho webhooks. */
-export const webhookEvents = sitemindSchema.table("webhook_events", {
+export const webhookEvents = sitefindrSchema.table("webhook_events", {
   eventId: integer("event_id").primaryKey().generatedAlwaysAsIdentity(),
   provider: text("provider").notNull(), // 'razorpay' | 'zoho'
   providerEventId: text("provider_event_id").notNull(),

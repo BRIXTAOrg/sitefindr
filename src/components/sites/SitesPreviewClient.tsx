@@ -80,9 +80,8 @@ export default function SitesPreviewClient({
     }
   }
 
-  const checkoutHref = `/checkout?pin=${pin}&available=${data.available_count}${
-    radius === 3000 ? "&plan=super" : ""
-  }`;
+  const checkoutHref = `/checkout?pin=${pin}&available=${data.available_count}${radius === 3000 ? "&plan=super" : ""
+    }${coords ? `&lat=${coords.lat}&lng=${coords.lng}` : ""}`;
 
   return (
     <>
@@ -107,11 +106,10 @@ export default function SitesPreviewClient({
                   key={r}
                   type="button"
                   onClick={() => handleRadiusChange(r)}
-                  className={`px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
-                    radius === r
+                  className={`px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${radius === r
                       ? "bg-accent text-obsidian"
                       : "bg-obsidian/60 text-white/75 hover:text-ink"
-                  }`}
+                    }`}
                 >
                   {r / 1000} km
                 </button>
@@ -184,9 +182,8 @@ export default function SitesPreviewClient({
                   </div>
 
                   <span
-                    className={`self-start sm:self-center px-2.5 py-1 text-[11px] font-medium border rounded-sm shrink-0 ${
-                      WINDOW_STYLES[site.windowColor]
-                    }`}
+                    className={`self-start sm:self-center px-2.5 py-1 text-[11px] font-medium border rounded-sm shrink-0 ${WINDOW_STYLES[site.windowColor]
+                      }`}
                   >
                     Window: {site.windowLabel}
                   </span>

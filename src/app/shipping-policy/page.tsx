@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import LegalPage from "@/components/commons/legalPage";
 import { BUSINESS as B } from "@/lib/business";
 
-export const metadata: Metadata = { title: "Delivery Policy | SiteMind by Brixta" };
+export const metadata: Metadata = { title: "Delivery Policy | SiteFindr" };
 
 export default function Delivery() {
   return (
@@ -10,7 +10,7 @@ export default function Delivery() {
       title="Delivery Policy"
       updated={B.updated}
       sections={[
-        { title: "1. Digital delivery only", body: "SiteMind sells information. There is no physical shipping, courier or delivery charge." },
+        { title: "1. Digital delivery only", body: "SiteFindr sells information. There is no physical shipping, courier or delivery charge." },
         { title: "2. When you receive it", body: "Within 24 hours of confirmed payment. We deliver by hand, so the time starts when your payment is confirmed, not when you place the order." },
         { title: "3. How you receive it", body: "By WhatsApp and/or email, to the number and email you gave at checkout. You receive a Google Sheet with an order-specific number for each site, the location, coordinates and estimated stage, and a Google My Maps link. Your order confirmation email, with the order ID and transaction ID, is sent when payment is confirmed." },
         { title: "4. Wrong contact details", body: "Please check your email and WhatsApp number at checkout. If you gave a wrong detail, contact us and we will send it again to the correct one." },

@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, FormEvent, Suspense } from "react";
+import { useState, FormEvent, Suspense, useRef } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
+import Script from "next/script";
 import Link from "next/link";
-import { Lock, ShieldCheck } from "lucide-react";
+import { Lock, ShieldCheck, Info } from "lucide-react";
 
 const PLAN_OPTIONS = [
   { id: "basic", name: "Basic", sites: 10, price: 999, radius: "1 km" },
@@ -13,6 +14,12 @@ const PLAN_OPTIONS = [
 
 const LOCK_ADDON = 299;
 
+declare global {
+  interface Window {
+    Razorpay?: new (options: Record<string, unknown>) => { open: () => void };
+  }
+}
+
 function CheckoutForm() {
   const params = useSearchParams();
   const router = useRouter();
@@ -21,6 +28,8 @@ function CheckoutForm() {
   const initialPlan = params.get("plan") ?? "basic";
   const initialLock = params.get("lock") === "30";
   const availableSites = Number(params.get("available") ?? "35");
+  const latParam = params.get("lat");
+  const lngParam = params.get("lng");
 
   const [pin, setPin] = useState(initialPin);
   const [selectedPlan, setSelectedPlan] = useState<string>(initialPlan);
@@ -32,6 +41,7 @@ function CheckoutForm() {
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [whatsappOptIn, setWhatsappOptIn] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
 
   const activePlan = PLAN_OPTIONS.find((p) => p.id === selectedPlan) ?? PLAN_OPTIONS[0];
   const planBase = activePlan.price;
@@ -40,36 +50,93 @@ function CheckoutForm() {
   const lockGst = Math.round(lockBase * 0.18 * 100) / 100;
   const grandTotal = planBase + planGst + lockBase + lockGst;
 
+  const inFlightRef = useRef(false);
+
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    if (!acceptedTerms) return;
+    if (!acceptedTerms || submitting) return;
+    inFlightRef.current = true;
     setSubmitting(true);
-    const mockRef = `SM-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
-    router.push(`/order/${mockRef}?pin=${pin}&plan=${activePlan.name}&sites=${activePlan.sites}`);
+    setError("");
+
+    try {
+      const res = await fetch("/api/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          plan: activePlan.id,
+          pincode: pin,
+          lock30,
+          email,
+          whatsapp,
+          gstin,
+          billingState,
+          acceptedTerms,
+          whatsappOptIn,
+          lat: latParam ? Number(latParam) : null,
+          lng: lngParam ? Number(lngParam) : null,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "Could not create checkout order.");
+        setSubmitting(false);
+        return;
+      }
+
+      if (!window.Razorpay) {
+        setError("Payment script failed to load. Please refresh and try again.");
+        setSubmitting(false);
+        return;
+      }
+
+      const rzp = new window.Razorpay({
+        key: data.keyId,
+        amount: data.amountPaise,
+        currency: data.currency,
+        name: "SiteFindr",
+        description: `${activePlan.name} Plan (Max ${activePlan.sites} sites) — Pin ${pin}`,
+        order_id: data.razorpayOrderId,
+        prefill: { email, contact: whatsapp },
+        notes: { order_ref: data.orderRef },
+        theme: { color: "#082848" },
+        handler: () => {
+          // Webhook marks order paid; browser only redirects to confirmation
+          router.push(`/order/${data.orderRef}`);
+        },
+        modal: {
+          ondismiss: () => setSubmitting(false),
+        },
+      });
+
+      rzp.open();
+    } catch {
+      setError("Network error. Please try again.");
+      setSubmitting(false);
+    }
   }
 
   return (
     <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="afterInteractive" />
+
       {/* Left column: Plan + Details */}
       <div className="lg:col-span-7 space-y-6">
         <section className="p-6 bg-navy-primary border border-white/15 rounded-sm space-y-4">
           <p className="eyebrow">1. Select Plan</p>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             {PLAN_OPTIONS.map((p) => {
-              const disabled = availableSites < p.sites;
               const isSelected = selectedPlan === p.id;
               return (
                 <button
                   key={p.id}
                   type="button"
-                  disabled={disabled}
                   onClick={() => setSelectedPlan(p.id)}
-                  className={`p-4 text-left border rounded-sm transition-colors ${
-                    disabled
-                      ? "opacity-40 cursor-not-allowed border-white/10 bg-obsidian/50"
-                      : isSelected
-                      ? "border-accent bg-navy-logo cursor-pointer"
-                      : "border-white/15 bg-obsidian/70 hover:border-white/35 cursor-pointer"
+                  className={`p-4 text-left border rounded-sm transition-colors cursor-pointer ${
+                    isSelected
+                      ? "border-accent bg-navy-logo"
+                      : "border-white/15 bg-obsidian/70 hover:border-white/35"
                   }`}
                 >
                   <p className="text-xs font-semibold text-ink">{p.name}</p>
@@ -83,6 +150,15 @@ function CheckoutForm() {
               );
             })}
           </div>
+
+          {availableSites < activePlan.sites && (
+            <p className="flex items-start gap-2 text-xs text-amber-200/90 bg-amber-400/10 border border-amber-400/25 p-3 rounded-sm">
+              <Info className="w-4 h-4 shrink-0 mt-0.5" />
+              <span>
+                Currently {availableSites} unlocked sites detected in this preview circle. Each plan delivers up to its maximum count based on local availability.
+              </span>
+            </p>
+          )}
 
           <label className="flex items-center justify-between gap-4 pt-4 border-t border-white/10 cursor-pointer">
             <div className="flex items-center gap-2.5">
@@ -221,12 +297,14 @@ function CheckoutForm() {
             </span>
           </div>
 
+          {error && <p className="text-xs text-red-400">{error}</p>}
+
           <button
             type="submit"
             disabled={!acceptedTerms || submitting}
             className="w-full h-12 bg-ink text-navy-primary hover:bg-white/90 disabled:opacity-40 rounded-sm text-sm font-semibold transition-colors cursor-pointer"
           >
-            {submitting ? "Creating order..." : "Pay with Razorpay"}
+            {submitting ? "Opening Razorpay..." : "Order Now"}
           </button>
 
           <p className="flex items-center gap-2 text-[11px] text-white/60">

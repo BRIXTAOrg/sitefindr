@@ -10,11 +10,10 @@ const links = [
 
 export default function NavBar() {
   return (
-    <header className="sticky top-0 z-40 border-b border-white/10 bg-space/80 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
+    <header className="sticky top-0 z-50 w-full bg-[#07090C]/95 backdrop-blur-sm">
+      <div className="max-w-6xl mx-auto px-5 h-16 flex items-center justify-between">
         <Link href="/" className="flex items-baseline gap-2 text-ink-white">
-          <span className="font-display text-xl font-extrabold">SiteMind</span>
-          <span className="hidden font-display text-xs font-extrabold text-ink-white/60 sm:inline">by brixta.</span>
+          <span className="font-display text-xl font-extrabold">SiteFindr</span>
         </Link>
         <nav className="flex items-center gap-6" aria-label="Main">
           {links.map((l) => (

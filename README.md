@@ -1,1 +1,1 @@
-### BRIXTA CORP. - Satellite Intelligence - sitemind
+### BRIXTA CORP. - Satellite Intelligence - sitefindr

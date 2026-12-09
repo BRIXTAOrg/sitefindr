@@ -9,7 +9,7 @@ type FetchOpts = {
 };
 
 /**
- * Server-only PostgREST client for the `sitemind` schema.
+ * Server-only PostgREST client for the `sitefindr` schema.
  * Never import this in client components.
  */
 export async function pgrst<T>(path: string, opts: FetchOpts = {}): Promise<T> {
@@ -24,8 +24,8 @@ export async function pgrst<T>(path: string, opts: FetchOpts = {}): Promise<T> {
       Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`,
       "Content-Type": "application/json",
       ...(isWrite
-        ? { "Content-Profile": "sitemind", Prefer: "return=representation" }
-        : { "Accept-Profile": "sitemind" }),
+        ? { "Content-Profile": "sitefindr", Prefer: "return=representation" }
+        : { "Accept-Profile": "sitefindr" }),
       ...opts.headers,
     },
     body: opts.body ? JSON.stringify(opts.body) : undefined,

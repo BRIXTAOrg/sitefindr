@@ -101,6 +101,17 @@ export default function PreviewMap({
       attributionControl: false,
     });
 
+    // listener
+    map.on("styleimagemissing", (e) => {
+      if (!map.hasImage(e.id)) {
+        map.addImage(e.id, {
+          width: 1,
+          height: 1,
+          data: new Uint8Array([0, 0, 0, 0]),
+        });
+      }
+    });
+
     map.addControl(
       new maplibregl.AttributionControl({
         compact: true,

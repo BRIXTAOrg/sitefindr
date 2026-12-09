@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import LegalPage from "@/components/commons/legalPage";
 import { BUSINESS as B } from "@/lib/business";
 
-export const metadata: Metadata = { title: "Cancellation and Refund Policy | SiteMind by Brixta" };
+export const metadata: Metadata = { title: "Cancellation and Refund Policy | SiteFindr" };
 
 export default function Refund() {
   return (

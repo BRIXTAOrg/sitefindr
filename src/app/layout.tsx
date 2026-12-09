@@ -17,7 +17,7 @@ const montserrat = Montserrat({
 });
 
 export const metadata: Metadata = {
-  title: "SiteMind by Brixta — Satellite-Detected Construction Leads",
+  title: "SiteFindr — Satellite-Detected Construction Leads",
   description:
     "Active construction site leads detected from satellite data across Guwahati. Exclusive area locks, delivered within 24 hours.",
 };
