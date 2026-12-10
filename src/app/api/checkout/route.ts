@@ -5,17 +5,17 @@ import { pgrst } from "@/lib/postgrest";
 // Test
 const PLANS = {
   basic: { basePaise: 100, maxSites: 10, radiusM: 1000 },
-  advanced: { basePaise: 169900, maxSites: 20, radiusM: 1000 },
-  super: { basePaise: 239900, maxSites: 35, radiusM: 3000 },
+  advanced: { basePaise: 100, maxSites: 20, radiusM: 1000 },
+  super: { basePaise: 100, maxSites: 35, radiusM: 3000 },
 } as const;
+const LOCK_ADDON_PAISE = 100;
 
 // const PLANS = {
 //   basic: { basePaise: 99900, maxSites: 10, radiusM: 1000 },
 //   advanced: { basePaise: 169900, maxSites: 20, radiusM: 1000 },
 //   super: { basePaise: 239900, maxSites: 35, radiusM: 3000 },
 // } as const;
-
-const LOCK_ADDON_PAISE = 29900;
+//const LOCK_ADDON_PAISE = 29900;
 
 function generateOrderRef(): string {
   // Non-guessable 8-char alphanumeric ref, e.g. SM-8F3K9A2B
