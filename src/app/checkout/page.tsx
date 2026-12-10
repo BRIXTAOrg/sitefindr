@@ -229,7 +229,7 @@ function CheckoutForm() {
             disabled={!acceptedTerms || submitting}
             className="hidden lg:block w-full h-12 bg-ink text-navy-primary hover:bg-white/90 disabled:opacity-40 rounded-sm text-sm font-semibold transition-colors cursor-pointer"
           >
-            {submitting ? "Opening Razorpay..." : "Pay with Razorpay"}
+            {submitting ? "Opening Razorpay..." : "Order Now"}
           </button>
 
           <p className="flex items-center gap-2 text-[11px] text-white/60">
