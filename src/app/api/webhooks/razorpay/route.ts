@@ -1,6 +1,8 @@
 import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { pgrst } from "@/lib/postgrest";
+import { sendOrderConfirmationEmail } from "@/lib/email";
+import { createZohoGstInvoicePdf } from "@/lib/zoho-invoice";
 
 export async function POST(req: NextRequest) {
   const rawBody = await req.text();
@@ -63,6 +65,7 @@ export async function POST(req: NextRequest) {
     if ((eventType === "payment.captured" || eventType === "order.paid") && rzpOrderId && rzpPaymentId) {
       const confirmRes = await pgrst<{
         found: boolean;
+        already_paid?: boolean;
         order_id?: number;
         needs_manual_reconcile?: boolean;
       }>("rpc/confirm_order_paid", {
@@ -77,6 +80,66 @@ export async function POST(req: NextRequest) {
 
       if (confirmRes.needs_manual_reconcile) {
         console.warn("ORDER NEEDS MANUAL RECONCILE (hold lapsed before capture):", confirmRes);
+      }
+
+      // Send confirmation email once on first transition to paid
+      if (confirmRes.found && !confirmRes.already_paid && linkedOrderId) {
+        try {
+          const orders = await pgrst<
+            Array<{
+              order_ref: string;
+              email_at_order: string;
+              whatsapp_at_order: string;
+              pincode: string;
+              plan: string;
+              site_count: number;
+              lock_days: number;
+              base_amount_paise: number;
+              gst_amount_paise: number;
+              gstin: string | null;
+              billing_state: string | null;
+            }>
+          >(`orders?order_id=eq.${linkedOrderId}&limit=1`);
+
+          if (orders[0]) {
+            const o = orders[0];
+            let invoicePdf: Buffer | null = null;
+
+            try {
+              invoicePdf = await createZohoGstInvoicePdf({
+                orderRef: o.order_ref,
+                paymentId: rzpPaymentId,
+                email: o.email_at_order,
+                whatsapp: o.whatsapp_at_order,
+                pincode: o.pincode,
+                plan: o.plan,
+                siteCount: o.site_count,
+                lockDays: o.lock_days,
+                basePaise: o.base_amount_paise,
+                gstPaise: o.gst_amount_paise,
+                gstin: o.gstin,
+                billingState: o.billing_state,
+              });
+            } catch (zohoErr) {
+              console.error("Zoho Invoice generation failed:", zohoErr);
+            }
+
+            await sendOrderConfirmationEmail({
+              to: o.email_at_order,
+              orderRef: o.order_ref,
+              paymentId: rzpPaymentId,
+              plan: o.plan,
+              siteCount: o.site_count,
+              pincode: o.pincode,
+              lockDays: o.lock_days,
+              basePaise: o.base_amount_paise,
+              gstPaise: o.gst_amount_paise,
+              invoicePdf,
+            });
+          }
+        } catch (emailErr) {
+          console.error("Post-payment email dispatch error:", emailErr);
+        }
       }
     } else if (eventType === "payment.failed" && rzpOrderId) {
       await pgrst("rpc/fail_order_payment", {
