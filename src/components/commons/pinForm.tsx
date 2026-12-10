@@ -34,11 +34,11 @@ export default function PinForm({ initialPin = "" }: { initialPin?: string }) {
           }}
           placeholder="Enter 6-digit pin code (e.g. 781005)"
           aria-label="Pin code"
-          className="flex-1 h-12 px-4 bg-navy-logo/70 border border-white/20 rounded-sm text-ink placeholder:text-white/40 text-sm font-medium focus:outline-none focus:border-accent transition-colors"
+          className="w-full h-12 min-h-12 sm:flex-1 px-4 bg-navy-logo/70 border border-white/20 rounded-sm text-ink placeholder:text-white/40 text-base sm:text-sm font-medium focus:outline-none focus:border-accent transition-colors"
         />
         <button
           type="submit"
-          className="h-12 px-6 bg-ink text-navy-primary hover:bg-white/90 rounded-sm text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer shrink-0"
+          className="w-full sm:w-auto h-12 min-h-12 px-6 bg-ink text-navy-primary hover:bg-white/90 rounded-sm text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer shrink-0"
         >
           Check sites
           <ArrowRight className="w-4 h-4" />

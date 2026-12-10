@@ -7,19 +7,19 @@ import Link from "next/link";
 import { Lock, ShieldCheck, Info, AlertTriangle } from "lucide-react";
 
 // Test
-const PLAN_OPTIONS = [
-  { id: "basic", name: "Basic", sites: 10, price: 1, radius: "1 km" }, 
-  { id: "advanced", name: "Advanced", sites: 20, price: 1, radius: "1 km" },
-  { id: "super", name: "Super", sites: 35, price: 2, radius: "3 km" },
-] as const;
-const LOCK_ADDON = 1;
-
 // const PLAN_OPTIONS = [
-//   { id: "basic", name: "Basic", sites: 10, price: 999, radius: "1 km" },
-//   { id: "advanced", name: "Advanced", sites: 20, price: 1699, radius: "1 km" },
-//   { id: "super", name: "Super", sites: 35, price: 2399, radius: "3 km" },
+//   { id: "basic", name: "Basic", sites: 10, price: 1, radius: "1 km" }, 
+//   { id: "advanced", name: "Advanced", sites: 20, price: 1, radius: "1 km" },
+//   { id: "super", name: "Super", sites: 35, price: 2, radius: "3 km" },
 // ] as const;
-//const LOCK_ADDON = 299;
+// const LOCK_ADDON = 1;
+
+const PLAN_OPTIONS = [
+  { id: "basic", name: "Basic", sites: 10, price: 999, radius: "1 km" },
+  { id: "advanced", name: "Advanced", sites: 20, price: 1699, radius: "1 km" },
+  { id: "super", name: "Super", sites: 35, price: 2399, radius: "3 km" },
+] as const;
+const LOCK_ADDON = 299;
 
 declare global {
   interface Window {

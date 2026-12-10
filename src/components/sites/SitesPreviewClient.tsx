@@ -80,11 +80,25 @@ export default function SitesPreviewClient({
     }
   }
 
-  const checkoutHref = `/checkout?pin=${pin}&available=${data.available_count}${radius === 3000 ? "&plan=super" : ""
-    }${coords ? `&lat=${coords.lat}&lng=${coords.lng}` : ""}`;
+  const checkoutHref = `/checkout?pin=${pin}&available=${data.available_count}${
+    radius === 3000 ? "&plan=super" : ""
+  }${coords ? `&lat=${coords.lat}&lng=${coords.lng}` : ""}`;
 
   return (
     <>
+      {/* Top mobile CTA bar (above map) */}
+      {data.available_count > 0 && (
+        <div className="md:hidden -mt-2">
+          <Link
+            href={checkoutHref}
+            className="w-full h-12 px-5 bg-accent text-obsidian hover:bg-accent/90 rounded-sm text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors"
+          >
+            View location details ({data.rounded_count})
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
+      )}
+
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         {/* Left: MapLibre + Radius toggle */}
         <div className="lg:col-span-5 space-y-4">
@@ -106,10 +120,11 @@ export default function SitesPreviewClient({
                   key={r}
                   type="button"
                   onClick={() => handleRadiusChange(r)}
-                  className={`px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${radius === r
+                  className={`px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                    radius === r
                       ? "bg-accent text-obsidian"
                       : "bg-obsidian/60 text-white/75 hover:text-ink"
-                    }`}
+                  }`}
                 >
                   {r / 1000} km
                 </button>
@@ -131,12 +146,12 @@ export default function SitesPreviewClient({
 
         {/* Right: Locked site list */}
         <div className="lg:col-span-7 space-y-4">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="eyebrow">Locked site preview</p>
             {data.available_count > 0 && (
               <Link
                 href={checkoutHref}
-                className="hidden md:inline-flex items-center gap-2 h-10 px-5 bg-ink text-navy-primary hover:bg-white/90 rounded-sm text-xs font-semibold transition-colors"
+                className="inline-flex items-center gap-2 h-10 px-4 sm:px-5 bg-ink text-navy-primary hover:bg-white/90 rounded-sm text-xs font-semibold transition-colors"
               >
                 View location details
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -182,8 +197,9 @@ export default function SitesPreviewClient({
                   </div>
 
                   <span
-                    className={`self-start sm:self-center px-2.5 py-1 text-[11px] font-medium border rounded-sm shrink-0 ${WINDOW_STYLES[site.windowColor]
-                      }`}
+                    className={`self-start sm:self-center px-2.5 py-1 text-[11px] font-medium border rounded-sm shrink-0 ${
+                      WINDOW_STYLES[site.windowColor]
+                    }`}
                   >
                     Window: {site.windowLabel}
                   </span>
