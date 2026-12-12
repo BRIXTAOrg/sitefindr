@@ -6,7 +6,7 @@ import { BUSINESS as B } from "@/lib/business";
 export const metadata: Metadata = { title: "Contact | SiteFindr" };
 
 const channels = [
-  { title: "WhatsApp", detail: "+91 76358 74931", text: "Message us your pin code and what you need. Fastest way to reach us.", cta: "Open WhatsApp", href: "https://wa.me/917635874931" },
+  { title: "WhatsApp", detail: "+91 9678562180", text: "Message us your pin code and what you need. Fastest way to reach us.", cta: "Open WhatsApp", href: "https://wa.me/917635874931" },
   { title: "Phone call", detail: "+91 76358 74931", text: "Speak directly with our team in Guwahati during IST business hours.", cta: "Call now", href: "tel:+917635874931" },
   { title: "Email", detail: "contact@dulfercement.co.in", text: "Send custom plan requirements or any questions.", cta: "Send email", href: "mailto:contact@dulfercement.co.in" },
 ];
