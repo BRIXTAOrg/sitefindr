@@ -1,6 +1,3 @@
-const SUPABASE_URL = process.env.SUPABASE_URL!;
-const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY!;
-
 type FetchOpts = {
   method?: "GET" | "POST" | "PATCH" | "DELETE";
   body?: unknown;
@@ -18,6 +15,13 @@ type FetchOpts = {
  * Defaults to no-store; pass `next: { revalidate: 300 }` only for safe, public read queries.
  */
 export async function pgrst<T>(path: string, opts: FetchOpts = {}): Promise<T> {
+  const supabaseUrl = process.env.SUPABASE_URL?.trim().replace(/\/+$/, "");
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+
+  if (!supabaseUrl || !serviceRoleKey) {
+    throw new Error("Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY.");
+  }
+
   const method = opts.method ?? "GET";
   const isWrite = method !== "GET";
   const isCacheableRead = !isWrite && opts.next?.revalidate !== undefined;
@@ -25,8 +29,8 @@ export async function pgrst<T>(path: string, opts: FetchOpts = {}): Promise<T> {
   const init: RequestInit & { next?: FetchOpts["next"] } = {
     method,
     headers: {
-      apikey: SUPABASE_SERVICE_ROLE_KEY,
-      Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`,
+      apikey: serviceRoleKey,
+      Authorization: `Bearer ${serviceRoleKey}`,
       "Content-Type": "application/json",
       ...(isWrite
         ? { "Content-Profile": "sitefindr", Prefer: "return=representation" }
@@ -42,7 +46,7 @@ export async function pgrst<T>(path: string, opts: FetchOpts = {}): Promise<T> {
     init.cache = opts.cache ?? "no-store";
   }
 
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, init);
+  const res = await fetch(`${supabaseUrl}/rest/v1/${path}`, init);
 
   if (!res.ok) {
     const errText = await res.text();

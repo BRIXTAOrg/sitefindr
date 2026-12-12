@@ -16,9 +16,14 @@ type LivePincodeRow = {
 
 /**
  * Fetches live Guwahati pincodes with DB-grouped sellable counts via RPC.
- * Cacheable (GET + revalidate 300s). Returns [] on failure (no hardcoded fallbacks).
+ * Cacheable (GET + revalidate 300s). Returns [] on failure or during
+ * secret-less Docker builds (no hardcoded fallbacks).
  */
 export async function getLiveGuwahatiPincodes(): Promise<LivePincodeInfo[]> {
+  if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    return [];
+  }
+
   try {
     const rows = await pgrst<LivePincodeRow[]>("rpc/get_live_pincode_counts", {
       method: "GET",
