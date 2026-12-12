@@ -21,20 +21,22 @@ export default function PinForm({ initialPin = "" }: { initialPin?: string }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="w-full max-w-md space-y-2.5">
+    <form onSubmit={handleSubmit} className="w-full max-w-md space-y-2">
       <div className="flex flex-col sm:flex-row gap-2.5">
         <input
           type="text"
           inputMode="numeric"
+          autoComplete="postal-code"
+          enterKeyHint="search"
           maxLength={6}
           value={pin}
           onChange={(e) => {
             setPin(e.target.value.replace(/\D/g, "").slice(0, 6));
             if (error) setError("");
           }}
-          placeholder="Enter 6-digit pin code (e.g. 781005)"
+          placeholder="Enter 6-digit pin code (e.g. 781028)"
           aria-label="Pin code"
-          className="w-full h-12 min-h-12 sm:flex-1 px-4 bg-navy-logo/70 border border-white/20 rounded-sm text-ink placeholder:text-white/40 text-base sm:text-sm font-medium focus:outline-none focus:border-accent transition-colors"
+          className="w-full h-12 min-h-12 sm:flex-1 px-4 bg-navy-logo/85 border border-white/25 rounded-sm text-ink placeholder:text-white/45 text-base font-medium focus:outline-none focus:border-accent transition-colors"
         />
         <button
           type="submit"

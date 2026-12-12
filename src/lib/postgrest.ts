@@ -6,19 +6,24 @@ type FetchOpts = {
   body?: unknown;
   headers?: Record<string, string>;
   cache?: RequestCache;
+  next?: {
+    revalidate?: number | false;
+    tags?: string[];
+  };
 };
 
 /**
  * Server-only PostgREST client for the `sitefindr` schema.
  * Never import this in client components.
+ * Defaults to no-store; pass `next: { revalidate: 300 }` only for safe, public read queries.
  */
 export async function pgrst<T>(path: string, opts: FetchOpts = {}): Promise<T> {
   const method = opts.method ?? "GET";
   const isWrite = method !== "GET";
+  const isCacheableRead = !isWrite && opts.next?.revalidate !== undefined;
 
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+  const init: RequestInit & { next?: FetchOpts["next"] } = {
     method,
-    cache: opts.cache ?? "no-store",
     headers: {
       apikey: SUPABASE_SERVICE_ROLE_KEY,
       Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`,
@@ -29,7 +34,15 @@ export async function pgrst<T>(path: string, opts: FetchOpts = {}): Promise<T> {
       ...opts.headers,
     },
     body: opts.body ? JSON.stringify(opts.body) : undefined,
-  });
+  };
+
+  if (isCacheableRead) {
+    init.next = opts.next;
+  } else {
+    init.cache = opts.cache ?? "no-store";
+  }
+
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, init);
 
   if (!res.ok) {
     const errText = await res.text();

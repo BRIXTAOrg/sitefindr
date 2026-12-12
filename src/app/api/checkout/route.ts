@@ -2,23 +2,24 @@ import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { pgrst } from "@/lib/postgrest";
 
-// Test
-// const PLANS = {
-//   basic: { basePaise: 100, maxSites: 10, radiusM: 1000 },
-//   advanced: { basePaise: 100, maxSites: 20, radiusM: 1000 },
-//   super: { basePaise: 100, maxSites: 35, radiusM: 3000 },
-// } as const;
-// const LOCK_ADDON_PAISE = 100;
-
 const PLANS = {
-  basic: { basePaise: 99900, maxSites: 10, radiusM: 1000 },
-  advanced: { basePaise: 169900, maxSites: 20, radiusM: 1000 },
-  super: { basePaise: 239900, maxSites: 35, radiusM: 3000 },
+  trial: { basePaise: 4900, maxSites: 1, radiusM: 1000, allowLock30: false },
+  basic: { basePaise: 99900, maxSites: 10, radiusM: 1000, allowLock30: true },
+  advanced: { basePaise: 169900, maxSites: 20, radiusM: 1000, allowLock30: true },
+  super: { basePaise: 239900, maxSites: 35, radiusM: 3000, allowLock30: true },
 } as const;
+
 const LOCK_ADDON_PAISE = 29900;
+const GSTIN_REGEX = /^\d{2}[A-Z]{5}\d{4}[A-Z][A-Z\d]Z[A-Z\d]$/;
+
+type NearbyPinRow = {
+  pincode: string;
+  area_name: string;
+  sellable_count: number;
+};
 
 function generateOrderRef(): string {
-  // Non-guessable 8-char alphanumeric ref, e.g. SM-8F3K9A2B
+  // Non-guessable 8-char alphanumeric ref, e.g. SF-8F3K9A2B
   return `SF-${crypto.randomBytes(4).toString("hex").toUpperCase()}`;
 }
 
@@ -48,11 +49,16 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Enter a valid WhatsApp number." }, { status: 400 });
     }
 
+    const gstin = body.gstin ? String(body.gstin).trim().toUpperCase() : null;
+    if (gstin && !GSTIN_REGEX.test(gstin)) {
+      return NextResponse.json({ error: "Enter a valid 15-character GSTIN." }, { status: 400 });
+    }
+
     if (!body.acceptedTerms) {
       return NextResponse.json({ error: "Please accept the terms and policies." }, { status: 400 });
     }
 
-    const lock30 = Boolean(body.lock30);
+    const lock30 = plan.allowLock30 ? Boolean(body.lock30) : false;
     const lockDays = lock30 ? 30 : 15;
 
     // Server-side GST calculation (18% separately on plan and lock add-on)
@@ -64,8 +70,15 @@ export async function POST(req: NextRequest) {
     const totalGstPaise = planGstPaise + lockGstPaise;
     const grandTotalPaise = totalBasePaise + totalGstPaise;
 
-    const lat = typeof body.lat === "number" && !Number.isNaN(body.lat) ? body.lat : null;
-    const lng = typeof body.lng === "number" && !Number.isNaN(body.lng) ? body.lng : null;
+    // Never allow browser coordinates to influence trial selection
+    const lat =
+      planKey !== "trial" && typeof body.lat === "number" && !Number.isNaN(body.lat)
+        ? body.lat
+        : null;
+    const lng =
+      planKey !== "trial" && typeof body.lng === "number" && !Number.isNaN(body.lng)
+        ? body.lng
+        : null;
 
     const orderRef = generateOrderRef();
 
@@ -91,8 +104,8 @@ export async function POST(req: NextRequest) {
           p_lock_days: lockDays,
           p_base_paise: totalBasePaise,
           p_gst_paise: totalGstPaise,
-          p_gstin: body.gstin ? String(body.gstin).toUpperCase() : null,
-          p_billing_state: body.billingState ? String(body.billingState) : null,
+          p_gstin: gstin,
+          p_billing_state: body.billingState ? String(body.billingState).trim() : null,
           p_whatsapp_opt_in: Boolean(body.whatsappOptIn),
           p_lat: lat,
           p_lng: lng,
@@ -100,15 +113,54 @@ export async function POST(req: NextRequest) {
       });
     } catch (err) {
       const msg = err instanceof Error ? err.message : "";
-      if (msg.includes("NO_SITES_AVAILABLE")) {
+
+      if (msg.includes("TRIAL_ALREADY_USED")) {
         return NextResponse.json(
-          { error: "No unlocked sites are currently available in this circle. Try moving the map or picking another pin code." },
+          {
+            code: "TRIAL_ALREADY_USED",
+            error:
+              "This WhatsApp number or email has already used the ₹49 trial pack. Choose Basic, Advanced, or Super to order another pack.",
+          },
           { status: 409 }
         );
       }
+
+      if (msg.includes("NO_SITES_AVAILABLE")) {
+        const nearbyRows = await pgrst<NearbyPinRow[]>(
+          `rpc/get_nearby_live_pincode?p_pin=${encodeURIComponent(pincode)}`,
+          { method: "GET" }
+        ).catch(() => []);
+        const nearby = nearbyRows[0] ?? null;
+
+        const baseMsg =
+          planKey === "trial"
+            ? `No unlocked sites are currently available in pin code ${pincode}.`
+            : `No unlocked sites are currently available in this circle for pin code ${pincode}.`;
+
+        const suggestionText = nearby
+          ? ` Try nearby pin code ${nearby.pincode} (${nearby.area_name}, ${nearby.sellable_count} sites available).`
+          : " Try another live Guwahati pin code.";
+
+        return NextResponse.json(
+          {
+            code: "NO_SITES_AVAILABLE",
+            error: `${baseMsg}${suggestionText}`,
+            suggestedPincode: nearby
+              ? {
+                  pincode: nearby.pincode.trim(),
+                  areaName: nearby.area_name,
+                  sellableCount: nearby.sellable_count,
+                }
+              : null,
+          },
+          { status: 409 }
+        );
+      }
+
       if (msg.includes("PIN_NOT_LIVE")) {
         return NextResponse.json({ error: "This pin code is not live yet." }, { status: 400 });
       }
+
       throw err;
     }
 

@@ -14,7 +14,6 @@ export default function Privacy() {
         { title: "2. What we collect", items: [
           "Contact details you give us: email address and WhatsApp number.",
           "Order details: pin code and area you searched, plan and lock option, the sites allotted to you, amount paid, and GSTIN and state if you provide them for an invoice.",
-          "If you create an account: your email address and a one-time password check.",
           "Technical data: IP address and device information, used to keep the site secure and to limit repeated searches.",
           "Payment details are collected and processed by Razorpay. We receive only the payment status, payment ID and order ID. We do not see or store your card, UPI or bank details.",
         ]},

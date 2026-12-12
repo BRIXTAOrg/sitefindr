@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { Crosshair } from "lucide-react";
+import { Crosshair, RotateCcw } from "lucide-react";
 import * as maplibregl from "maplibre-gl";
 
 maplibregl.setWorkerUrl(
@@ -101,7 +101,6 @@ export default function PreviewMap({
       attributionControl: false,
     });
 
-    // listener
     map.on("styleimagemissing", (e) => {
       if (!map.hasImage(e.id)) {
         map.addImage(e.id, {
@@ -113,6 +112,11 @@ export default function PreviewMap({
     });
 
     map.addControl(
+      new maplibregl.NavigationControl({ showCompass: false }),
+      "top-right"
+    );
+
+    map.addControl(
       new maplibregl.AttributionControl({
         compact: true,
         customAttribution: "© OpenStreetMap contributors",
@@ -121,7 +125,6 @@ export default function PreviewMap({
     );
 
     map.on("style.load", () => {
-      // Strip ALL text/symbol/POI layers so the map is street-layout-only & label-free
       const layers = map.getStyle().layers || [];
       for (const layer of layers) {
         if (layer.type === "symbol") {
@@ -198,7 +201,6 @@ export default function PreviewMap({
     };
   }, [centreLat, centreLng, onGridChange]);
 
-  // Update circle radius when 1km / 3km toggle changes
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -210,20 +212,37 @@ export default function PreviewMap({
     map.easeTo({ zoom: radiusMeters === 3000 ? 12.2 : 13.5, duration: 300 });
   }, [radiusMeters]);
 
+  function handleRecenter() {
+    mapRef.current?.easeTo({
+      center: [centreLng, centreLat],
+      zoom: radiusMeters === 3000 ? 12.2 : 13.5,
+      duration: 300,
+    });
+  }
+
   return (
     <div className="relative aspect-4/3 lg:aspect-square w-full bg-navy-primary border border-white/15 rounded-sm overflow-hidden">
       <div ref={containerRef} className="w-full h-full" />
 
-      {/* Fixed centre crosshair (mobile & desktop pan target) */}
       <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
         <div className="w-9 h-9 rounded-full bg-navy-logo/85 border border-accent flex items-center justify-center shadow-lg">
           <Crosshair className="w-4 h-4 text-accent" />
         </div>
       </div>
 
-      <div className="pointer-events-none absolute top-3 left-3 px-2.5 py-1 bg-obsidian/85 border border-white/15 rounded-sm text-[11px] text-white/80">
-        Pan map to move {radiusMeters / 1000} km search circle
+      <div className="pointer-events-none absolute top-3 left-3 px-2.5 py-1 bg-obsidian/85 border border-white/15 rounded-sm text-[11px] text-white/85">
+        Drag map to move {radiusMeters / 1000} km circle
       </div>
+
+      <button
+        type="button"
+        onClick={handleRecenter}
+        title="Reset to pin centre"
+        className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-obsidian/90 hover:bg-obsidian border border-white/20 rounded-sm text-[11px] font-medium text-white/85 cursor-pointer"
+      >
+        <RotateCcw className="w-3 h-3 text-accent" />
+        Center
+      </button>
     </div>
   );
 }

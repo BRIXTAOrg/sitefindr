@@ -39,26 +39,31 @@ export default function NotifyForm({ pincode }: { pincode: string }) {
           <input
             type="text"
             inputMode="numeric"
+            autoComplete="postal-code"
+            enterKeyHint="next"
             maxLength={6}
             required
             value={pin}
             onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 6))}
             placeholder="6-digit pin code"
-            className="sm:w-36 h-11 px-3.5 bg-obsidian border border-white/20 rounded-sm text-sm text-ink placeholder:text-white/40 focus:outline-none focus:border-accent"
+            className="sm:w-36 h-11 min-h-11 px-3.5 bg-obsidian border border-white/20 rounded-sm text-base text-ink placeholder:text-white/40 focus:outline-none focus:border-accent"
           />
         )}
         <input
           type="tel"
+          inputMode="tel"
+          autoComplete="tel"
+          enterKeyHint="send"
           required
           value={whatsapp}
           onChange={(e) => setWhatsapp(e.target.value)}
           placeholder="+91 WhatsApp number"
-          className="flex-1 h-11 px-3.5 bg-obsidian border border-white/20 rounded-sm text-sm text-ink placeholder:text-white/40 focus:outline-none focus:border-accent"
+          className="flex-1 h-11 min-h-11 px-3.5 bg-obsidian border border-white/20 rounded-sm text-base text-ink placeholder:text-white/40 focus:outline-none focus:border-accent"
         />
         <button
           type="submit"
           disabled={status === "saving" || status === "done"}
-          className="h-11 px-5 bg-ink text-navy-primary hover:bg-white/90 disabled:opacity-50 rounded-sm text-xs font-semibold cursor-pointer shrink-0"
+          className="h-11 min-h-11 px-5 bg-ink text-navy-primary hover:bg-white/90 disabled:opacity-50 rounded-sm text-sm font-semibold cursor-pointer shrink-0"
         >
           {status === "saving" ? "Saving..." : status === "done" ? "Saved" : "Notify me"}
         </button>

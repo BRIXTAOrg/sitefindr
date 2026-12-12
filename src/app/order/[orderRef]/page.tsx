@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CheckCircle2, Clock } from "lucide-react";
+import { CheckCircle2, Clock, MessageSquare } from "lucide-react";
 import { pgrst } from "@/lib/postgrest";
+import { verifyPendingOrderWithRazorpay } from "@/lib/reconcile-order";
+import { WHATSAPP } from "@/lib/plans";
 
 type OrderRow = {
   order_ref: string;
@@ -12,6 +14,7 @@ type OrderRow = {
   status: "created" | "paid" | "delivered" | "cancelled" | "refunded";
   base_amount_paise: number;
   gst_amount_paise: number;
+  razorpay_order_id: string | null;
 };
 
 export default async function OrderSuccessPage({
@@ -25,24 +28,43 @@ export default async function OrderSuccessPage({
     notFound();
   }
 
-  const rows = await pgrst<OrderRow[]>(
-    `orders?order_ref=eq.${encodeURIComponent(orderRef)}&select=order_ref,plan,site_count,lock_days,pincode,status,base_amount_paise,gst_amount_paise`
-  ).catch(() => []);
+  const queryPath = `orders?order_ref=eq.${encodeURIComponent(
+    orderRef
+  )}&select=order_ref,plan,site_count,lock_days,pincode,status,base_amount_paise,gst_amount_paise,razorpay_order_id`;
 
-  const order = rows[0];
+  let rows = await pgrst<OrderRow[]>(queryPath).catch(() => []);
+  let order = rows[0];
   if (!order) {
     notFound();
   }
+
+  if (order.status === "created" && order.razorpay_order_id) {
+    const reconciled = await verifyPendingOrderWithRazorpay(order.razorpay_order_id);
+    if (reconciled) {
+      rows = await pgrst<OrderRow[]>(queryPath).catch(() => rows);
+      order = rows[0] ?? order;
+    }
+  }
+
+  const isTrial = order.plan === "trial";
+  const siteSummary = isTrial
+    ? "1 qualified site locked"
+    : `${order.site_count} ${order.site_count === 1 ? "site" : "sites"} locked`;
 
   const totalRupees = ((order.base_amount_paise + order.gst_amount_paise) / 100).toLocaleString(
     "en-IN",
     { minimumFractionDigits: 2 }
   );
 
+  const waMessage = encodeURIComponent(
+    `Hi SiteFindr, I just placed order ${order.order_ref} (${order.plan}) for Pin ${order.pincode} (${order.site_count} ${order.site_count === 1 ? "site" : "sites"}).`
+  );
+  const waHref = `https://wa.me/${WHATSAPP}?text=${waMessage}`;
+
   return (
-    <main className="min-h-dvh bg-obsidian text-ink flex items-center justify-center px-5 py-16">
-      <div className="max-w-lg w-full p-8 bg-navy-logo border border-white/15 rounded-sm space-y-6">
-        <div className="space-y-3">
+    <main className="min-h-dvh bg-obsidian text-ink flex items-center justify-center px-4 sm:px-5 py-10 sm:py-16">
+      <div className="max-w-lg w-full p-5 sm:p-8 bg-navy-logo border border-white/15 rounded-sm space-y-5 sm:space-y-6">
+        <div className="space-y-2.5 sm:space-y-3">
           <CheckCircle2 className="w-8 h-8 text-accent" />
           <p className="eyebrow">
             {order.status === "created" ? "Payment Processing" : "Order Confirmed"}
@@ -57,7 +79,7 @@ export default async function OrderSuccessPage({
           <p>
             Plan:{" "}
             <span className="text-ink font-semibold capitalize">
-              {order.plan} ({order.site_count} sites allocated · {order.lock_days}-day lock)
+              {order.plan} ({siteSummary} · {order.lock_days}-day lock)
             </span>
           </p>
           <p>
@@ -69,27 +91,30 @@ export default async function OrderSuccessPage({
           </p>
           <p className="flex items-center gap-2 pt-2 border-t border-white/10 text-accent">
             <Clock className="w-3.5 h-3.5 shrink-0" />
-            Your Google Sheet & My Maps link will arrive within 24 hours.
+            Your Google Sheet &amp; My Maps link will arrive within 24 hours.
           </p>
         </div>
 
         <p className="text-xs text-white/65 leading-relaxed">
-          We will send your confirmation and GST invoice to your checkout email once payment is confirmed. Keep your order reference (
-          <strong className="text-ink">{order.order_ref}</strong>) handy if you need support.
+          Your confirmation and GST tax invoice are sent to your checkout email. Keep your order reference (
+          <strong className="text-ink">{order.order_ref}</strong>) handy for support.
         </p>
 
-        <div className="flex gap-3 pt-2">
+        <div className="flex flex-col sm:flex-row gap-3 pt-1">
+          <a
+            href={waHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-full sm:w-auto min-h-11 px-5 bg-accent text-obsidian hover:bg-accent/90 rounded-sm text-xs font-bold inline-flex items-center justify-center gap-2"
+          >
+            <MessageSquare className="w-3.5 h-3.5" />
+            Ping on WhatsApp
+          </a>
           <Link
             href="/"
-            className="h-11 px-5 bg-ink text-navy-primary hover:bg-white/90 rounded-sm text-xs font-semibold inline-flex items-center"
+            className="w-full sm:w-auto min-h-11 px-5 border border-white/25 text-ink hover:bg-white/10 rounded-sm text-xs font-semibold inline-flex items-center justify-center"
           >
             Back to home
-          </Link>
-          <Link
-            href="/contact"
-            className="h-11 px-5 border border-white/25 text-ink hover:bg-white/10 rounded-sm text-xs font-semibold inline-flex items-center"
-          >
-            Contact support
           </Link>
         </div>
       </div>

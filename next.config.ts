@@ -1,17 +1,18 @@
 import type { NextConfig } from "next";
-import withBundleAnalyzer from "@next/bundle-analyzer"
+import withBundleAnalyzer from "@next/bundle-analyzer";
 
 const nextConfig: NextConfig = {
-  output:"standalone",
+  output: "standalone",
+  images: {
+    formats: ["image/avif", "image/webp"],
+  },
   turbopack: {
     resolveAlias: {
       "maplibre-gl": "maplibre-gl/dist/maplibre-gl.js",
     },
   },
-  
-  /* config options here */
 };
 
 module.exports = withBundleAnalyzer({
-  enabled: process.env.ANALYZE === 'true',
+  enabled: process.env.ANALYZE === "true",
 })(nextConfig);

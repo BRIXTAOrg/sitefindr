@@ -198,7 +198,8 @@ export async function createZohoGstInvoicePdf(
 
   // 3. Build line items matching the exact checkout split
   const sacCode = process.env.ZOHO_INVOICE_SAC_CODE || "998313";
-  const hasLockAddon = params.lockDays === 30 && params.basePaise > 29900;
+  const isTrial = params.plan === "trial";
+  const hasLockAddon = !isTrial && params.lockDays === 30 && params.basePaise > 29900;
   const lockAddonInr = hasLockAddon ? 299 : 0;
   const planBaseInr = Math.round((params.basePaise / 100 - lockAddonInr) * 100) / 100;
   const planTitle = params.plan.charAt(0).toUpperCase() + params.plan.slice(1);
@@ -206,7 +207,9 @@ export async function createZohoGstInvoicePdf(
   const lineItems: Array<Record<string, unknown>> = [
     {
       name: `SiteFindr ${planTitle} Plan (Pin ${params.pincode})`,
-      description: `Satellite-detected construction site leads (up to ${params.siteCount} active sites, ${params.lockDays}-day exclusive lock)`,
+      description: isTrial
+        ? `Satellite-detected construction site lead (1 qualified site, ${params.lockDays}-day exclusive lock)`
+        : `Satellite-detected construction site leads (up to ${params.siteCount} active sites, ${params.lockDays}-day exclusive lock)`,
       rate: planBaseInr,
       quantity: 1,
       hsn_or_sac: sacCode,

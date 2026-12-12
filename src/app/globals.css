@@ -3,46 +3,63 @@
 @theme inline {
   --color-navy-primary: #082848;
   --color-navy-deep: #083156;
-  --color-navy-logo: #0D263C;
-  --color-obsidian: #07090C;
-  --color-surface: #0B1623;
-  --color-ink: #FCFCFD;
-  --color-accent: #0EA5E9;
-  --font-display: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
-  --font-sans: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
-  
-  --color-navy-primary: #082848;
   --color-navy-arch: #083156;
   --color-navy-logo: #0D263C;
+  --color-obsidian: #07090C;
+  --color-space: #07090C;
+  --color-charcoal: #0B0E12;
+  --color-surface: #0B1623;
+  --color-ink: #FCFCFD;
   --color-ink-white: #FCFCFD;
   --color-surface-muted: #F3F6FA;
   --color-border-hairline: #DCE3EC;
+  --color-accent: #0EA5E9;
   --color-brixta-accent: #0EA5E9;
-  --color-space: #07090C;
-  --color-charcoal: #0B0E12;
 
   --font-display: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
 }
 
 @layer base {
-  html { scroll-behavior: smooth; background-color: #FCFCFD; color: #0D263C; }
-  h1, h2, h3, .font-display { font-family: var(--font-poppins), sans-serif; letter-spacing: -0.025em; }
+  html {
+    scroll-behavior: smooth;
+    background-color: #07090C;
+    color: #FCFCFD;
+    overflow-x: clip;
+  }
+  body {
+    overflow-x: clip;
+  }
+  h1, h2, h3, .font-display {
+    font-family: var(--font-poppins), sans-serif;
+    letter-spacing: -0.025em;
+  }
 }
 
 .tabular-nums { font-variant-numeric: tabular-nums; }
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 .arch-grid {
-  background-image: linear-gradient(to right, rgba(252,252,253,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(252,252,253,0.06) 1px, transparent 1px);
+  background-image:
+    linear-gradient(to right, rgba(252,252,253,0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(252,252,253,0.06) 1px, transparent 1px);
   background-size: 48px 48px;
 }
 .arch-grid-light {
-  background-image: linear-gradient(to right, rgba(8,40,72,0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(8,40,72,0.05) 1px, transparent 1px);
+  background-image:
+    linear-gradient(to right, rgba(8,40,72,0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(8,40,72,0.05) 1px, transparent 1px);
   background-size: 48px 48px;
 }
 
-/* ---- SiteFindr space theme ----
-   Drop images into /public/images: earth-limb.jpg and construction-aerial.jpg.
-   Each layer has a CSS fallback, so the page looks right before the photos exist. */
+/* SiteFindr space theme */
 .sm-stars {
   background-image:
     radial-gradient(1px 1px at 20px 30px, rgba(255,255,255,.8), transparent),
@@ -55,19 +72,42 @@
   background: radial-gradient(circle at 50% 0%, #2a6db5 0%, #123a6e 30%, #071427 62%, transparent 72%);
   box-shadow: 0 -40px 140px 10px rgba(14,165,233,.30);
 }
-.sm-earth-photo {
-  background: url('/nasa_earth.jpg') center bottom / cover no-repeat;
+.sm-earth-mask {
   -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 38%);
   mask-image: linear-gradient(to bottom, transparent 0%, #000 38%);
 }
-@keyframes sm-float { 0%,100% { transform: translateY(0) rotate(-10deg); } 50% { transform: translateY(-16px) rotate(-6deg); } }
-.sm-sat { animation: sm-float 8s ease-in-out infinite; filter: drop-shadow(0 18px 30px rgba(14,165,233,.35)); }
-@media (prefers-reduced-motion: reduce) { .sm-sat { animation: none; } }
+@keyframes sm-float {
+  0%, 100% { transform: translateY(0) rotate(-10deg); }
+  50% { transform: translateY(-16px) rotate(-6deg); }
+}
+.sm-sat {
+  animation: sm-float 8s ease-in-out infinite;
+  filter: drop-shadow(0 18px 30px rgba(14,165,233,.35));
+}
+
+@keyframes sm-gold-pulse {
+  0%, 100% {
+    box-shadow: 0 0 22px rgba(245, 197, 66, 0.24);
+  }
+  50% {
+    box-shadow: 0 0 32px rgba(245, 197, 66, 0.42);
+  }
+}
+.sm-trial-glow {
+  box-shadow: 0 0 28px rgba(245, 197, 66, 0.35);
+  animation: sm-gold-pulse 5.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sm-sat { animation: none; }
+  .sm-trial-glow { animation: none; }
+}
 
 /* Drone photo is stretched to its own box so the lit plot stays aligned at any width */
-.sm-site { background: url('/unsplash_site_pic.jpg') 0 0 / 100% 100% no-repeat, #121820; }
+.sm-site {
+  background: url('/unsplash_site_pic.jpg') 0 0 / 100% 100% no-repeat, #121820;
+}
 
-/* Append at the bottom of your original globals.css */
 .eyebrow {
   font-family: var(--font-sans);
   font-size: 0.6875rem;
