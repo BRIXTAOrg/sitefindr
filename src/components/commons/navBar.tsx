@@ -6,7 +6,7 @@ import { Menu, X, MapPin } from "lucide-react";
 import LinkButton from "@/components/ui/link-button";
 
 const links = [
-  { href: "/#coverage", label: "Live pin codes" },
+  { href: "/active-sites", label: "Live pin codes" },
   { href: "/#how", label: "How it works" },
   { href: "/#dossier", label: "What you get" },
   { href: "/plans", label: "Plans" },
@@ -40,7 +40,8 @@ export default function NavBar() {
           ))}
 
           <Link
-            href="/#coverage"
+            href="/active-sites"
+            onClick={() => setOpen(false)}
             className="md:hidden inline-flex items-center gap-1 min-h-11 px-3 rounded-md border border-white/20 text-xs font-semibold text-ink-white hover:bg-white/10"
           >
             <MapPin className="w-3.5 h-3.5 text-brixta-accent" />

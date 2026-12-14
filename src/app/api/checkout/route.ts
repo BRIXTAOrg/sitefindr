@@ -19,6 +19,21 @@ type NearbyPinRow = {
   sellable_count: number;
 };
 
+function normalizeWhatsapp(raw: string): string {
+  const trimmed = raw.trim();
+  const hasPlus = trimmed.startsWith("+");
+  const digits = trimmed.replace(/\D/g, "");
+
+  if (!digits) return "";
+  if (digits.length === 10) return `+91${digits}`;
+  if (digits.length === 11 && digits.startsWith("0")) return `+91${digits.slice(1)}`;
+  if (digits.length === 12 && digits.startsWith("91")) return `+${digits}`;
+  if (digits.length === 13 && digits.startsWith("910")) return `+91${digits.slice(3)}`;
+  if (digits.length === 14 && digits.startsWith("9191")) return `+91${digits.slice(4)}`;
+  if (hasPlus) return `+${digits}`;
+  return `+91${digits.replace(/^0+/, "")}`;
+}
+
 function generateOrderRef(): string {
   // Non-guessable 8-char alphanumeric ref, e.g. SF-8F3K9A2B
   return `SF-${crypto.randomBytes(4).toString("hex").toUpperCase()}`;
@@ -44,9 +59,11 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Enter a valid email address." }, { status: 400 });
     }
 
-    const rawWa = String(body.whatsapp || "").replace(/\s+/g, "");
-    const whatsapp = rawWa.startsWith("+") ? rawWa : `+91${rawWa.replace(/^0+/, "")}`;
-    if (!/^\+[0-9]{8,15}$/.test(whatsapp)) {
+    const whatsapp = normalizeWhatsapp(String(body.whatsapp || ""));
+    const validIndianWa = whatsapp.startsWith("+91")
+      ? /^\+91[6-9][0-9]{9}$/.test(whatsapp)
+      : /^\+[1-9][0-9]{7,14}$/.test(whatsapp);
+    if (!validIndianWa) {
       return NextResponse.json({ error: "Enter a valid WhatsApp number." }, { status: 400 });
     }
 

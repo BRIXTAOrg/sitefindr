@@ -59,14 +59,31 @@ type SuggestedPincode = {
   sellableCount: number;
 };
 
+/**
+ * Cleans spaces, hyphens, parentheses, invisible autofill chars, leading 0s,
+ * and accidental duplicate 91 prefixes into strict E.164 (e.g. +919876543210).
+ */
 function normalizeWhatsapp(raw: string): string {
-  const compact = raw.replace(/\s+/g, "");
-  return compact.startsWith("+") ? compact : `+91${compact.replace(/^0+/, "")}`;
+  const trimmed = raw.trim();
+  const hasPlus = trimmed.startsWith("+");
+  const digits = trimmed.replace(/\D/g, "");
+
+  if (!digits) return "";
+  if (digits.length === 10) return `+91${digits}`;
+  if (digits.length === 11 && digits.startsWith("0")) return `+91${digits.slice(1)}`;
+  if (digits.length === 12 && digits.startsWith("91")) return `+${digits}`;
+  if (digits.length === 13 && digits.startsWith("910")) return `+91${digits.slice(3)}`;
+  if (digits.length === 14 && digits.startsWith("9191")) return `+91${digits.slice(4)}`;
+  if (hasPlus) return `+${digits}`;
+  return `+91${digits.replace(/^0+/, "")}`;
 }
 
 function isValidWhatsapp(raw: string): boolean {
   const normalized = normalizeWhatsapp(raw);
-  return /^\+[0-9]{10,15}$/.test(normalized);
+  if (normalized.startsWith("+91")) {
+    return /^\+91[6-9][0-9]{9}$/.test(normalized);
+  }
+  return /^\+[1-9][0-9]{7,14}$/.test(normalized);
 }
 
 function setRazorpayModalOpen(open: boolean) {
@@ -106,7 +123,7 @@ function CheckoutForm() {
   const [pin, setPin] = useState(initialPinParam);
   const [selectedPlan, setSelectedPlan] = useState<string>(initialPlan);
   const [lock30, setLock30] = useState<boolean>(initialLock);
-  const [whatsapp, setWhatsapp] = useState("+91");
+  const [whatsapp, setWhatsapp] = useState("");
   const [email, setEmail] = useState("");
   const [gstOpen, setGstOpen] = useState(false);
   const [gstin, setGstin] = useState("");
@@ -166,7 +183,7 @@ function CheckoutForm() {
   const pinError = touched.pin && !pinValid ? "Enter a valid 6-digit pin code." : "";
   const whatsappError =
     touched.whatsapp && !whatsappValid
-      ? "Enter a valid 10-digit WhatsApp number (with country code)."
+      ? "Enter a valid 10-digit WhatsApp mobile number."
       : "";
   const emailError =
     touched.email && !emailValid ? "Enter a valid email address." : "";
@@ -215,6 +232,9 @@ function CheckoutForm() {
     setError("");
     setSuggestedPin(null);
 
+    const normalizedContact = normalizeWhatsapp(whatsapp);
+    const cleanEmail = email.trim().toLowerCase();
+
     track("checkout_submit", { pin, plan: activePlan.id });
 
     try {
@@ -225,8 +245,8 @@ function CheckoutForm() {
           plan: activePlan.id,
           pincode: pin,
           lock30: effectiveLock30,
-          email: email.trim(),
-          whatsapp: normalizeWhatsapp(whatsapp),
+          email: cleanEmail,
+          whatsapp: normalizedContact,
           gstin: cleanGstin || undefined,
           billingState: billingState.trim() || "Assam",
           acceptedTerms,
@@ -264,7 +284,10 @@ function CheckoutForm() {
           ? `Trial Pack (1 qualified site) - Pin ${pin}`
           : `${activePlan.name} Plan (Max ${activePlan.sites} sites) - Pin ${pin}`,
         order_id: data.razorpayOrderId,
-        prefill: { email: email.trim(), contact: normalizeWhatsapp(whatsapp) },
+        prefill: {
+          email: cleanEmail,
+          contact: normalizedContact,
+        },
         notes: { order_ref: data.orderRef },
         theme: { color: "#082848" },
         config: {
@@ -481,25 +504,30 @@ function CheckoutForm() {
               <label htmlFor="checkout-whatsapp" className="text-xs text-white/80">
                 WhatsApp Number *
               </label>
-              <input
-                id="checkout-whatsapp"
-                required
-                type="tel"
-                inputMode="tel"
-                autoComplete="tel"
-                enterKeyHint="next"
-                value={whatsapp}
-                onBlur={() => setTouched((t) => ({ ...t, whatsapp: true }))}
-                onChange={(e) => setWhatsapp(e.target.value)}
-                placeholder="+919876543210"
-                className="w-full h-11 min-h-11 px-3.5 bg-obsidian border border-white/20 rounded-sm text-base text-ink placeholder:text-white/35 focus:outline-none focus:border-accent"
-              />
+              <div className="flex items-center bg-obsidian border border-white/20 rounded-sm focus-within:border-accent">
+                <span className="pl-3 pr-2 text-sm font-medium text-white/55 select-none shrink-0">
+                  +91
+                </span>
+                <input
+                  id="checkout-whatsapp"
+                  required
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="tel"
+                  enterKeyHint="next"
+                  value={whatsapp}
+                  onBlur={() => setTouched((t) => ({ ...t, whatsapp: true }))}
+                  onChange={(e) => setWhatsapp(e.target.value)}
+                  placeholder="98765 43210"
+                  className="w-full h-11 min-h-11 pr-3.5 bg-transparent text-base text-ink placeholder:text-white/35 focus:outline-none"
+                />
+              </div>
               {whatsappError && <p className="text-xs text-red-400">{whatsappError}</p>}
             </div>
 
             <div className="space-y-1.5">
               <label htmlFor="checkout-email" className="text-xs text-white/80">
-                Email Address (sheet &amp; GST invoice) *
+                Email Address (sheet & GST invoice) *
               </label>
               <input
                 id="checkout-email"
@@ -703,7 +731,7 @@ function CheckoutForm() {
       </div>
 
       {/* Single sticky bottom pay bar on mobile */}
-      <div className="fixed bottom-0 inset-x-0 lg:hidden bg-obsidian/95 backdrop-blur border-t border-white/15 px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] z-50 space-y-1.5">
+      <div className="fixed bottom-0 inset-x-0 lg:hidden bg-obsidian/95 backdrop-blur border-t border-white/15 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] z-50 space-y-1.5">
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
             <p className="text-[11px] text-white/60 leading-tight">Total incl. GST</p>
