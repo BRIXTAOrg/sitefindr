@@ -4,6 +4,8 @@ import { Poppins, Montserrat } from "next/font/google";
 import NavBar from "@/components/commons/navBar";
 import Footer from "@/components/commons/footer";
 import FloatingWhatsApp from "@/components/commons/FloatingWhatsApp";
+import Clarity from "@/components/analytics/Clarity";
+import AttributionCapture from "@/components/analytics/AttributionCapture";
 import "./globals.css";
 
 const poppins = Poppins({
@@ -37,6 +39,8 @@ export default function RootLayout({
       data-scroll-behavior="smooth"
     >
       <body className="antialiased selection:bg-accent/30 selection:text-ink">
+        <Clarity />
+        <AttributionCapture />
         <NavBar />
         {children}
         <Footer />

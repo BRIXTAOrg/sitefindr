@@ -1,14 +1,19 @@
+"use client";
+
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { track } from "@/lib/analytics/track";
 
 type TrialHighlightCardProps = {
   href: string;
+  pin?: string;
   ctaLabel?: string;
   className?: string;
 };
 
 export default function TrialHighlightCard({
   href,
+  pin,
   ctaLabel = "Try for ₹49 + GST",
   className = "",
 }: TrialHighlightCardProps) {
@@ -36,6 +41,7 @@ export default function TrialHighlightCard({
 
         <Link
           href={href}
+          onClick={() => track("trial_click", { ...(pin ? { pin } : {}), plan: "trial" })}
           className="w-full sm:w-auto shrink-0 min-h-11 px-5 rounded-sm bg-[#F5C542] text-[#07090C] hover:bg-[#f7cf62] text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors"
         >
           {ctaLabel}

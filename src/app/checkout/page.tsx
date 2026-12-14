@@ -6,6 +6,8 @@ import Script from "next/script";
 import Link from "next/link";
 import { Lock, ShieldCheck, Info, MapPin, ChevronDown, ArrowRight } from "lucide-react";
 import { CHECKOUT_PLANS, LOCK_30_ADDON, GST_RATE } from "@/lib/plans";
+import { track } from "@/lib/analytics/track";
+import { getAttribution } from "@/lib/analytics/attribution";
 
 const GSTIN_REGEX = /^\d{2}[A-Z]{5}\d{4}[A-Z][A-Z\d]Z[A-Z\d]$/;
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -86,6 +88,7 @@ function CheckoutForm() {
   const params = useSearchParams();
   const router = useRouter();
   const inFlightRef = useRef(false);
+  const openTrackedRef = useRef(false);
 
   const initialPinParam = (params.get("pin") ?? "").replace(/\D/g, "").slice(0, 6);
   const hasPrefilledPin = /^[0-9]{6}$/.test(initialPinParam);
@@ -123,10 +126,17 @@ function CheckoutForm() {
   const [suggestedPin, setSuggestedPin] = useState<SuggestedPincode | null>(null);
 
   useEffect(() => {
+    if (!openTrackedRef.current) {
+      openTrackedRef.current = true;
+      track("checkout_open", {
+        ...(hasPrefilledPin ? { pin: initialPinParam } : {}),
+        plan: initialPlan,
+      });
+    }
     return () => {
       setRazorpayModalOpen(false);
     };
-  }, []);
+  }, [hasPrefilledPin, initialPinParam, initialPlan]);
 
   const trialPlan = CHECKOUT_PLANS[0];
   const standardPlans = CHECKOUT_PLANS.slice(1);
@@ -179,7 +189,9 @@ function CheckoutForm() {
     setSelectedPlan(planId);
     if (planId === "trial") {
       setLock30(false);
+      track("trial_click", { ...(pinValid ? { pin } : {}), plan: "trial" });
     }
+    track("plan_change", { plan: planId });
     setError("");
     setSuggestedPin(null);
   }
@@ -203,6 +215,8 @@ function CheckoutForm() {
     setError("");
     setSuggestedPin(null);
 
+    track("checkout_submit", { pin, plan: activePlan.id });
+
     try {
       const res = await fetch("/api/checkout", {
         method: "POST",
@@ -219,6 +233,7 @@ function CheckoutForm() {
           whatsappOptIn,
           lat: !isTrial && latParam ? Number(latParam) : null,
           lng: !isTrial && lngParam ? Number(lngParam) : null,
+          attribution: getAttribution(),
         }),
       });
 
@@ -285,6 +300,7 @@ function CheckoutForm() {
         setSubmitting(false);
       });
 
+      track("razorpay_open", { pin, plan: activePlan.id });
       setRazorpayModalOpen(true);
       rzp.open();
     } catch {
@@ -439,7 +455,10 @@ function CheckoutForm() {
               <input
                 type="checkbox"
                 checked={lock30}
-                onChange={(e) => setLock30(e.target.checked)}
+                onChange={(e) => {
+                  setLock30(e.target.checked);
+                  track("lock_toggle", { plan: activePlan.id });
+                }}
                 className="w-5 h-5 accent-accent shrink-0"
               />
             </label>
@@ -684,7 +703,7 @@ function CheckoutForm() {
       </div>
 
       {/* Single sticky bottom pay bar on mobile */}
-      <div className="fixed bottom-0 inset-x-0 lg:hidden bg-obsidian/95 backdrop-blur border-t border-white/15 px-4 py-3 z-40 space-y-1.5">
+      <div className="fixed bottom-0 inset-x-0 lg:hidden bg-obsidian/95 backdrop-blur border-t border-white/15 px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] z-50 space-y-1.5">
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
             <p className="text-[11px] text-white/60 leading-tight">Total incl. GST</p>
@@ -715,7 +734,10 @@ function CheckoutForm() {
 
 export default function CheckoutPage() {
   return (
-    <main className="min-h-dvh bg-obsidian text-ink pt-6 pb-32 sm:py-12 lg:pb-12 px-4 sm:px-5">
+    <main
+      data-clarity-mask="True"
+      className="min-h-dvh bg-obsidian text-ink pt-6 pb-32 sm:py-12 lg:pb-12 px-4 sm:px-5"
+    >
       <div className="max-w-5xl mx-auto space-y-5 sm:space-y-8">
         <div className="space-y-2 sm:space-y-3">
           <span className="accent-rule" />

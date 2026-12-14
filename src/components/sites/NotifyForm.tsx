@@ -43,6 +43,7 @@ export default function NotifyForm({ pincode }: { pincode: string }) {
             enterKeyHint="next"
             maxLength={6}
             required
+            data-clarity-mask="True"
             value={pin}
             onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 6))}
             placeholder="6-digit pin code"
@@ -55,6 +56,7 @@ export default function NotifyForm({ pincode }: { pincode: string }) {
           autoComplete="tel"
           enterKeyHint="send"
           required
+          data-clarity-mask="True"
           value={whatsapp}
           onChange={(e) => setWhatsapp(e.target.value)}
           placeholder="+91 WhatsApp number"

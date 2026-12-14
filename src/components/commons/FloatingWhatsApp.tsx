@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { WHATSAPP } from "@/lib/plans";
+import { track } from "@/lib/analytics/track";
 
 export default function FloatingWhatsApp() {
   const pathname = usePathname();
@@ -51,6 +52,7 @@ export default function FloatingWhatsApp() {
       href={href}
       target="_blank"
       rel="noopener noreferrer"
+      onClick={() => track("whatsapp_click", validPin ? { pin: validPin } : undefined)}
       aria-label={
         validPin
           ? `Chat on WhatsApp about pin code ${validPin}`

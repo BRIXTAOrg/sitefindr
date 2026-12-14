@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { pgrst } from "@/lib/postgrest";
+import { sanitizeAttribution } from "@/lib/analytics/sanitize";
 
 const PLANS = {
   trial: { basePaise: 4900, maxSites: 1, radiusM: 1000, allowLock30: false },
@@ -57,6 +58,8 @@ export async function POST(req: NextRequest) {
     if (!body.acceptedTerms) {
       return NextResponse.json({ error: "Please accept the terms and policies." }, { status: 400 });
     }
+
+    const attribution = sanitizeAttribution(body.attribution);
 
     const lock30 = plan.allowLock30 ? Boolean(body.lock30) : false;
     const lockDays = lock30 ? 30 : 15;
@@ -196,10 +199,19 @@ export async function POST(req: NextRequest) {
 
     const rzpOrder = (await rzpRes.json()) as { id: string; amount: number; currency: string };
 
-    // 3. Attach razorpay_order_id to sitefindr.orders
+    // 3. Attach razorpay_order_id + sanitized attribution to sitefindr.orders (covers trial & all plans)
     await pgrst(`orders?order_id=eq.${claimResult.order_id}`, {
       method: "PATCH",
-      body: { razorpay_order_id: rzpOrder.id },
+      body: {
+        razorpay_order_id: rzpOrder.id,
+        utm_source: attribution.utm_source,
+        utm_medium: attribution.utm_medium,
+        utm_campaign: attribution.utm_campaign,
+        utm_content: attribution.utm_content,
+        utm_term: attribution.utm_term,
+        landing_path: attribution.landing_path,
+        referrer_host: attribution.referrer_host,
+      },
     });
 
     return NextResponse.json({

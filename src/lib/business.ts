@@ -5,7 +5,7 @@ export const BUSINESS = {
   legalName: "Brixta Corporation",
   gstin: "18ABHFB6079Q1ZL",
   startedYear: "July 2026",
-  address: "Sundarpur, R.G. Baruah Road, Guwhati, 781005",
+  address: "Sundarpur, R.G. Baruah Road, Guwahati, 781005",
   phone: "+91 76358 74931",
   phoneHref: "+917635874931",
   email: "connect@brixta.site",
@@ -16,5 +16,5 @@ export const BUSINESS = {
     email: "contact@dulfercement.co.in",
     phone: "+91 76358 74931",
   },
-  updated: "8 December 2026",
+  updated: "14 December 2026",
 };

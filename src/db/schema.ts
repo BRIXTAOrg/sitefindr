@@ -55,7 +55,7 @@ export const orders = sitefindrSchema.table("orders", {
   orderRef: text("order_ref").notNull(),                                // random public number for emails/claims
   userId: integer("user_id").notNull().references(() => users.userId, { onDelete: "restrict" }),
   pincode: char("pincode", { length: 6 }).notNull().references(() => pincodes.pincode),
-  plan: text("plan").notNull(),                                         // basic | advanced | super | custom
+  plan: text("plan").notNull(),                                         // trial | basic | advanced | super | custom
   siteCount: integer("site_count").notNull(),
   lockDays: integer("lock_days").notNull(),                             // 15 or 30
   emailAtOrder: text("email_at_order").notNull(),
@@ -71,11 +71,27 @@ export const orders = sitefindrSchema.table("orders", {
   paidAt: ts("paid_at"),
   deliveredAt: ts("delivered_at"),
   lockedUntil: ts("locked_until"),
+  utmSource: text("utm_source"),
+  utmMedium: text("utm_medium"),
+  utmCampaign: text("utm_campaign"),
+  utmContent: text("utm_content"),
+  utmTerm: text("utm_term"),
+  landingPath: text("landing_path"),
+  referrerHost: text("referrer_host"),
   createdAt: ts("created_at").notNull().defaultNow(),
 }, (t) => [
   uniqueIndex("orders_ref_uq").on(t.orderRef),
   uniqueIndex("orders_rzp_uq").on(t.razorpayOrderId),
   index("orders_user_idx").on(t.userId),
+  index("orders_created_idx").on(t.createdAt),
+  index("orders_campaign_idx").on(t.utmCampaign, t.createdAt),
+  check("orders_utm_source_len", sql`char_length(${t.utmSource}) <= 100`),
+  check("orders_utm_medium_len", sql`char_length(${t.utmMedium}) <= 100`),
+  check("orders_utm_campaign_len", sql`char_length(${t.utmCampaign}) <= 100`),
+  check("orders_utm_content_len", sql`char_length(${t.utmContent}) <= 100`),
+  check("orders_utm_term_len", sql`char_length(${t.utmTerm}) <= 100`),
+  check("orders_landing_path_len", sql`char_length(${t.landingPath}) <= 200`),
+  check("orders_referrer_host_len", sql`char_length(${t.referrerHost}) <= 100`),
 ]);
 
 /** Public label counters: one row per (MMYY in IST, last 3 digits of pincode). Incremented in the insert transaction. */

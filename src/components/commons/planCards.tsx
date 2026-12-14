@@ -6,6 +6,7 @@ import { ArrowUpRight, Lock, MapPin } from "lucide-react";
 import type { LivePincodeInfo } from "@/lib/pincodes";
 import { LOCK_30_ADDON, GST_RATE } from "@/lib/plans";
 import TrialHighlightCard from "@/components/commons/TrialHighlightCard";
+import { track } from "@/lib/analytics/track";
 
 const PLANS = [
   { id: "basic", name: "Basic", price: 999, sites: 10, radius: "1 km", lock: 15 },
@@ -77,7 +78,10 @@ export default function PlanCards({
             role="switch"
             aria-label="Enable 30-day exclusive lock"
             aria-checked={extendedLock}
-            onClick={() => setExtendedLock((v) => !v)}
+            onClick={() => {
+              setExtendedLock((v) => !v);
+              track("lock_toggle", selectedPin ? { pin: selectedPin } : undefined);
+            }}
             className="inline-flex items-center justify-center min-w-12 min-h-11 cursor-pointer shrink-0"
           >
             <span
@@ -96,7 +100,7 @@ export default function PlanCards({
       </div>
 
       {/* First option on /plans: Gold Trial Highlight Box */}
-      <TrialHighlightCard href={trialHref} />
+      <TrialHighlightCard href={trialHref} pin={selectedPin || undefined} />
 
       {/* Standard plan grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">

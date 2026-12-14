@@ -4,6 +4,7 @@ import { CheckCircle2, Clock, MessageSquare } from "lucide-react";
 import { pgrst } from "@/lib/postgrest";
 import { verifyPendingOrderWithRazorpay } from "@/lib/reconcile-order";
 import { WHATSAPP } from "@/lib/plans";
+import TrackOnMount from "@/components/analytics/TrackOnMount";
 
 type OrderRow = {
   order_ref: string;
@@ -46,6 +47,7 @@ export default async function OrderSuccessPage({
     }
   }
 
+  const isPaid = order.status === "paid" || order.status === "delivered";
   const isTrial = order.plan === "trial";
   const siteSummary = isTrial
     ? "1 qualified site locked"
@@ -62,7 +64,12 @@ export default async function OrderSuccessPage({
   const waHref = `https://wa.me/${WHATSAPP}?text=${waMessage}`;
 
   return (
-    <main className="min-h-dvh bg-obsidian text-ink flex items-center justify-center px-4 sm:px-5 py-10 sm:py-16">
+    <main
+      data-clarity-mask="True"
+      className="min-h-dvh bg-obsidian text-ink flex items-center justify-center px-4 sm:px-5 py-10 sm:py-16"
+    >
+      {isPaid && <TrackOnMount event="payment_success" tags={{ plan: order.plan }} />}
+
       <div className="max-w-lg w-full p-5 sm:p-8 bg-navy-logo border border-white/15 rounded-sm space-y-5 sm:space-y-6">
         <div className="space-y-2.5 sm:space-y-3">
           <CheckCircle2 className="w-8 h-8 text-accent" />

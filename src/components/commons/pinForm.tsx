@@ -3,6 +3,7 @@
 import { useState, FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight } from "lucide-react";
+import { track } from "@/lib/analytics/track";
 
 export default function PinForm({ initialPin = "" }: { initialPin?: string }) {
   const [pin, setPin] = useState(initialPin);
@@ -17,6 +18,7 @@ export default function PinForm({ initialPin = "" }: { initialPin?: string }) {
       return;
     }
     setError("");
+    track("pin_search", { pin: cleaned });
     router.push(`/sites?pin=${cleaned}`);
   }
 

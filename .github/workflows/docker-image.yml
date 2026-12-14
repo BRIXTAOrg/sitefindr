@@ -30,3 +30,5 @@ jobs:
           context: .
           push: true
           tags: goswamirohit/sitefindr:v1
+          build-args: |
+            NEXT_PUBLIC_CLARITY_ID=${{ secrets.NEXT_PUBLIC_CLARITY_ID }}

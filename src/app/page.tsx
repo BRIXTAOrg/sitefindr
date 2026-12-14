@@ -6,6 +6,7 @@ import { ArrowRight, Lock, ShieldAlert, FileSpreadsheet, MapPinned } from "lucid
 import LinkButton from "@/components/ui/link-button";
 import PinForm from "@/components/commons/pinForm";
 import TrialHighlightCard from "@/components/commons/TrialHighlightCard";
+import TrackLink from "@/components/analytics/TrackLink";
 import { getLiveGuwahatiPincodes, getLatestUpdatedLabel } from "@/lib/pincodes";
 
 export const revalidate = 300;
@@ -174,9 +175,11 @@ export default async function Home() {
 
               <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3">
                 {livePincodes.map((item) => (
-                  <Link
+                  <TrackLink
                     key={item.pincode}
                     href={`/sites?pin=${item.pincode}`}
+                    event="pin_card_click"
+                    tags={{ pin: item.pincode }}
                     className="group flex flex-col justify-between min-h-20 rounded-sm border border-white/15 bg-space/80 hover:border-brixta-accent hover:bg-navy-primary/90 p-3 sm:p-3.5 transition-colors"
                   >
                     <div className="flex items-center justify-between gap-1">
@@ -191,7 +194,7 @@ export default async function Home() {
                     <p className="mt-1.5 text-[11px] font-semibold text-emerald-300 tabular-nums">
                       {item.activeCount} sites in this pin code
                     </p>
-                  </Link>
+                  </TrackLink>
                 ))}
               </div>
             </div>

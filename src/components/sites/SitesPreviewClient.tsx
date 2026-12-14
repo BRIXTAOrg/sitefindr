@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { Lock, ArrowRight } from "lucide-react";
 import TrialHighlightCard from "@/components/commons/TrialHighlightCard";
+import { track } from "@/lib/analytics/track";
 
 const PreviewMap = dynamic(() => import("./PreviewMap"), {
   ssr: false,
@@ -73,6 +74,10 @@ export default function SitesPreviewClient({
   );
   const [loading, setLoading] = useState(false);
 
+  useEffect(() => {
+    track("preview_view", { pin });
+  }, [pin]);
+
   const fetchUpdated = useCallback(
     async (lat: number, lng: number, nextRadius: 1000 | 3000) => {
       setLoading(true);
@@ -101,6 +106,7 @@ export default function SitesPreviewClient({
 
   function handleRadiusChange(nextRadius: 1000 | 3000) {
     setRadius(nextRadius);
+    track("radius_change", { pin });
     if (coords) {
       fetchUpdated(coords.lat, coords.lng, nextRadius);
     }
@@ -151,6 +157,7 @@ export default function SitesPreviewClient({
         {radiusCount > 0 && (
           <Link
             href={checkoutHref}
+            onClick={() => track("unlock_click", { pin })}
             className="w-full sm:w-auto shrink-0 min-h-11 px-5 bg-accent text-obsidian hover:bg-accent/90 rounded-sm text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors"
           >
             Continue to checkout
@@ -211,6 +218,7 @@ export default function SitesPreviewClient({
             {radiusCount > 0 && (
               <Link
                 href={checkoutHref}
+                onClick={() => track("unlock_click", { pin })}
                 className="inline-flex items-center min-h-11 px-2 text-xs font-semibold text-accent hover:underline shrink-0"
               >
                 Checkout →
@@ -221,7 +229,7 @@ export default function SitesPreviewClient({
 
         {/* Right: Gold Trial Card + Locked site list */}
         <div className="lg:col-span-7 space-y-3 sm:space-y-4">
-          {pinTotal > 0 && <TrialHighlightCard href={trialHref} />}
+          {pinTotal > 0 && <TrialHighlightCard href={trialHref} pin={pin} />}
 
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -233,6 +241,7 @@ export default function SitesPreviewClient({
             {radiusCount > 0 && (
               <Link
                 href={checkoutHref}
+                onClick={() => track("unlock_click", { pin })}
                 className="inline-flex items-center gap-2 min-h-11 px-4 sm:px-5 bg-ink text-navy-primary hover:bg-white/90 rounded-sm text-xs font-semibold transition-colors"
               >
                 Unlock coordinates
@@ -305,6 +314,7 @@ export default function SitesPreviewClient({
           </div>
           <Link
             href={checkoutHref}
+            onClick={() => track("unlock_click", { pin })}
             className="min-h-11 px-4 bg-accent text-obsidian hover:bg-accent/90 rounded-sm text-xs font-bold inline-flex items-center gap-1.5 shrink-0"
           >
             Continue
