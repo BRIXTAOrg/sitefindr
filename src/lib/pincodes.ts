@@ -5,6 +5,7 @@ export type LivePincodeInfo = {
   areaName: string;
   activeCount: number;
   lastUpdatedAt: string | null;
+  district: string | null;
 };
 
 type LivePincodeRow = {
@@ -12,6 +13,7 @@ type LivePincodeRow = {
   area_name: string;
   sellable_count: number;
   last_updated_at: string | null;
+  district: string | null;
 };
 
 /**
@@ -39,6 +41,7 @@ export async function getLiveGuwahatiPincodes(): Promise<LivePincodeInfo[]> {
       areaName: row.area_name,
       activeCount: Number(row.sellable_count) || 0,
       lastUpdatedAt: row.last_updated_at ?? null,
+      district: null,
     }));
   } catch (err) {
     console.error("Failed to fetch live pincode counts:", err);
