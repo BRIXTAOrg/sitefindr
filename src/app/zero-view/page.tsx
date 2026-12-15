@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     title: "Get Active Construction Site in Beltola (781028) at ₹49 + GST",
     description:
       "Unlock 1 qualified site in Guwahati (781028) with exact Maps pin, build stage & 15-day exclusive lock.",
-    url: "https://sitefindr.dulfercement.co.in/ad-view",
+    url: "https://sitefindr.dulfercement.co.in/zero-view",
     siteName: "SiteFindr",
     type: "website",
   },
