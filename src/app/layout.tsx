@@ -64,6 +64,9 @@ export const metadata: Metadata = {
   },
   description:
     "Satellite-detected active construction sites across Guwahati, Assam, and Northeast India. Filter ongoing building projects by pin code, build stage, and lock exclusive leads.",
+  icons: {
+    icon: "/SiteFindr.ico",
+  },
   keywords: [
     "construction sites in Guwahati",
     "ongoing construction projects in Guwahati",
