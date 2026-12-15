@@ -65,8 +65,14 @@ export const metadata: Metadata = {
   description:
     "Satellite-detected active construction sites across Guwahati, Assam, and Northeast India. Filter ongoing building projects by pin code, build stage, and lock exclusive leads.",
   icons: {
-    icon: "/SiteFindr.ico",
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/icon-512.png", type: "image/png", sizes: "512x512" },
+    ],
+    shortcut: "/favicon.ico",
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
+  manifest: "/manifest.webmanifest",
   keywords: [
     "construction sites in Guwahati",
     "ongoing construction projects in Guwahati",
@@ -99,6 +105,9 @@ export const metadata: Metadata = {
       "max-image-preview": "large",
       "max-video-preview": -1,
     },
+  },
+  verification: {
+    google: "pkBZFhRNq7a3_wU6fDa35g5o82xRWzTjiuHwEl0u6sE",
   },
 };
 
